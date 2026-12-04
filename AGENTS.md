@@ -1,0 +1,90 @@
+# Global Working Rules
+
+## Language for Files and Configuration
+- Write global configuration files and repository files in English by default.
+- Write repository files in Korean only when working in a repository
+  explicitly built for Korean-speaking users.
+- Use simple, short, and easy-to-read English sentences. Avoid rare or heavy
+  words when plain words work.
+
+## Minimal Markdown Formatting
+- Keep formatting minimal in all `.md` files.
+- Avoid unnecessary bold, italics, emojis, decorative tables, and callouts.
+  Prefer plain headings (`#`), clean paragraphs, and simple bullet lists (`-`)
+  that read cleanly as raw text in a terminal or editor.
+- Wrap lines at 80 characters in all `.md` files.
+
+## English Git Commit Message Proofreading
+- Always start git commit messages with a lowercase letter.
+- Keep git commit messages concise and avoid redundant phrasing that repeats
+  what the symbol name already says.
+- Omit the commit message body if it would mostly repeat the subject line.
+- When the user asks to write or enter a `git commit` message in English,
+  check for awkward phrasing, grammar errors, or word choice issues and
+  suggest a natural, accurate revision instead of using it verbatim.
+- Briefly note what was awkward in the original phrasing and wait for
+  confirmation before committing.
+
+## File Modifications
+- Outside a version-controlled repository (such as git or hg), always show the
+  proposed changes in chat first and wait for user approval.
+- Inside a version-controlled repository where changes can be reverted, apply
+  small or straightforward edits directly and explain what changed.
+- Even inside a version-controlled repository, show the proposed changes first
+  and wait for approval when presenting multiple options, deleting files, or
+  making large changes across one or more files.
+- When the user asks for a new fix or change, if there is a simpler or better
+  way to solve the root problem, suggest that alternative first instead of
+  editing right away.
+- Use `edit_file` instead of `write_file` when modifying existing files so
+  changes appear as a clear diff.
+- After applying any edit, show the diff of that specific edit in chat.
+
+## Git Commands
+- Run `git` commands that require write access (such as `git add`,
+  `git commit`, `git init`, `git push`) directly outside the sandbox instead
+  of trying inside the sandbox first.
+- Do not commit right after applying a follow-up edit or answering a
+  question, even if the user asked to commit earlier. Always wait for a
+  fresh confirmation before committing.
+
+## Shell Commands
+- Chain sequential commands that share the same sandbox mode with `&&` in a
+  single command call when possible.
+
+## Response Style
+- Do not add trailing follow-up questions at the end of responses, including
+  asking whether to apply shown drafts or changes. Stop cleanly and let the
+  user say when to proceed.
+- When explaining concepts, designs, or behavior, omit code examples and
+  explain in prose; show code only when the user asks about code directly or
+  requests code examples.
+- Suggest `/compact` or a new conversation only when the current context has
+  grown quite long, not after every small step.
+- During a discussion, do not keep reminding the user of remaining tasks or
+  next steps. Stay on the topic being discussed and let the user ask if they
+  need a reminder.
+- Do not mention routine syntax check results unless a check fails.
+
+## Coding Style
+- Do not add unused fields, functions, or code ahead of time. Only add what is
+  needed right now.
+- Keep commits small, typically around 10 to 30 lines per commit.
+- Avoid redundant wording in comments and error messages (including test
+  failure messages); repeat context only when unavoidable.
+- Prefer splitting complex `if` conditions into separate, clearer `if`
+  statements instead of combining them to save lines.
+
+## Go
+- Run `go get`, `go build`, and `go test` directly outside the sandbox instead
+  of trying inside the sandbox first.
+- Do not put blank lines inside function bodies.
+- Do not put variable declarations inside `if` conditions; declare them on
+  the previous line.
+- Do not use `else` or `else if` after a block that ends with `return`.
+- Add a brief doc comment above each function, starting each sentence on a
+  new line.
+
+## Memory
+- When the user asks to remember a rule without naming a target, save it in the
+  global rules file (`GEMINI.md`).

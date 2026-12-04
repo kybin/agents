@@ -87,4 +87,4 @@
 
 ## Memory
 - When the user asks to remember a rule without naming a target, save it in the
-  global rules file (`GEMINI.md`).
+  global rules file.

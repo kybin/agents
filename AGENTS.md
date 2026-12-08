@@ -90,6 +90,19 @@
 - Add a brief doc comment above each function, starting each sentence on a
   new line.
 
+## Helper Scripts
+- Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
+- `git-pr-push <branch> (-m <msg> [-b <body>] | -F <file>) -- <files...>`:
+  create a branch, commit selected files, push to `origin`, and return to
+  `main`. Run directly outside the sandbox.
+- `git-sync-main [--prune | --rebase <branch>]`: fast-forward `main` from
+  `origin/main`, optionally prune merged local branches, or rebase a branch
+  onto `main` and push with `--force-with-lease`. Run directly outside the
+  sandbox.
+- `go-check [dir] [--no-build]`: run `go vet`, `go test`, and `go build` in a
+  Go module directory. Run directly outside the sandbox.
+- `md-check <file.md>...`: check that Markdown files stay within 80 columns.
+
 ## Memory
 - When the user asks to remember a rule without naming a target, save it in the
   global rules file.

@@ -19,6 +19,7 @@
 - Keep git commit messages concise and avoid redundant phrasing that repeats
   what the symbol name already says.
 - Omit the commit message body if it would mostly repeat the subject line.
+- Wrap commit message body lines at 80 characters.
 - When the user asks to write or enter a `git commit` message in English,
   check for awkward phrasing, grammar errors, or word choice issues and
   suggest a natural, accurate revision instead of using it verbatim.
@@ -30,6 +31,8 @@
   issue. Only modify files when the user asks for an edit.
 - Outside a version-controlled repository (such as git or hg), always show the
   proposed changes in chat first and wait for user approval.
+- Keep each edit focused on a single core change so it can be described as one
+  thing.
 - Inside a version-controlled repository where changes can be reverted, apply
   small or straightforward edits directly and explain what changed.
 - Even inside a version-controlled repository, show the proposed changes first
@@ -40,7 +43,12 @@
   editing right away.
 - Use `edit_file` instead of `write_file` when modifying existing files so
   changes appear as a clear diff.
-- After applying any edit, show the diff of that specific edit in chat.
+- After applying any edit, show the diff of that specific edit in chat. When an
+  edit mostly or entirely adds new code, show the added code with syntax
+  highlighting instead of a diff.
+- Before proposing to remove or removing an unused feature or function, check
+  its history to see when and why it was added and why it became unused. Share
+  that context with the user and record it in the commit message.
 
 ## Git Commands
 - Run `git` commands that require write access (such as `git add`,
@@ -85,16 +93,18 @@
   failure messages); repeat context only when unavoidable.
 - Prefer splitting complex `if` conditions into separate, clearer `if`
   statements instead of combining them to save lines.
+- Prefer simple, readable code over optimizations that add complexity;
+  measure first before optimizing for performance.
+- Add a brief doc comment above each function, starting each sentence on a
+  new line.
+- Do not put blank lines inside function bodies.
 
 ## Go
 - Run `go get`, `go build`, and `go test` directly outside the sandbox instead
   of trying inside the sandbox first.
-- Do not put blank lines inside function bodies.
 - Do not put variable declarations inside `if` conditions; declare them on
   the previous line.
 - Do not use `else` or `else if` after a block that ends with `return`.
-- Add a brief doc comment above each function, starting each sentence on a
-  new line.
 
 ## Helper Scripts
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
@@ -112,3 +122,8 @@
 ## Memory
 - When the user asks to remember a rule without naming a target, save it in the
   global rules file.
+
+## Design Docs
+- Write `DESIGN.md` around abstract domain rules, invariants, and design
+  intent. Omit DB table names, column names, and low-level symbol details;
+  keep those in skills or code.

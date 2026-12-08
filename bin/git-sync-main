@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Sync base branch with origin, optionally prune merged branches or rebase a PR branch.
+
+usage() {
+    cat >&2 <<'EOF'
+Usage:
+  git-sync-main [--base <branch>] [--prune]
+  git-sync-main [--base <branch>] --rebase <branch>
+EOF
+    exit 1
+}
+
+base="main"
+prune=0
+rebase_branch=""
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --base)
+            [[ $# -ge 2 ]] || usage
+            base="$2"
+            shift 2
+            ;;
+        --prune)
+            prune=1
+            shift
+            ;;
+        --rebase)
+            [[ $# -ge 2 ]] || usage
+            rebase_branch="$2"
+            shift 2
+            ;;
+        -h|--help)
+            usage
+            ;;
+        *)
+            usage
+            ;;
+    esac
+done
+
+git checkout "$base"
+git fetch --prune origin
+git pull --ff-only origin "$base"
+
+if [[ -n "$rebase_branch" ]]; then
+    git checkout "$rebase_branch"
+    git rebase "$base"
+    git push --force-with-lease origin "$rebase_branch"
+    git checkout "$base"
+    exit 0
+fi
+
+if [[ "$prune" -eq 1 ]]; then
+    # Delete local branches already merged into the base branch.
+    while IFS= read -r branch; do
+        branch="${branch#"${branch%%[![:space:]]*}"}"
+        if [[ -z "$branch" || "$branch" == "$base" || "$branch" == \** ]]; then
+            continue
+        fi
+        git branch -d "$branch"
+    done < <(git branch --merged "$base")
+fi

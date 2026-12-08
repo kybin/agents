@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run go vet, go test, and go build in a target module directory.
+
+usage() {
+    cat >&2 <<'EOF'
+Usage: go-check [dir] [--no-build]
+EOF
+    exit 1
+}
+
+dir="."
+run_build=1
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-build)
+            run_build=0
+            shift
+            ;;
+        -h|--help)
+            usage
+            ;;
+        *)
+            dir="$1"
+            shift
+            ;;
+    esac
+done
+
+cd "$dir"
+go vet ./...
+go test ./...
+if [[ "$run_build" -eq 1 ]]; then
+    go build ./...
+fi

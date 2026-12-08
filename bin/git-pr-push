@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Create a feature branch, commit selected files, push to origin, and return to base branch.
+
+usage() {
+    cat >&2 <<'EOF'
+Usage: git-pr-push <branch> (-m <subject> [-b <body>] | -F <msg-file>) [--base <branch>] -- <file>...
+EOF
+    exit 1
+}
+
+if [[ $# -lt 1 ]]; then
+    usage
+fi
+
+branch="$1"
+shift
+
+if [[ "$branch" == "main" || "$branch" == "master" ]]; then
+    echo "error: refusing to push directly to $branch" >&2
+    exit 1
+fi
+
+base="main"
+subject=""
+body=""
+msg_file=""
+files=()
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -m)
+            [[ $# -ge 2 ]] || usage
+            subject="$2"
+            shift 2
+            ;;
+        -b)
+            [[ $# -ge 2 ]] || usage
+            body="$2"
+            shift 2
+            ;;
+        -F)
+            [[ $# -ge 2 ]] || usage
+            msg_file="$2"
+            shift 2
+            ;;
+        --base)
+            [[ $# -ge 2 ]] || usage
+            base="$2"
+            shift 2
+            ;;
+        --)
+            shift
+            files+=("$@")
+            break
+            ;;
+        -h|--help)
+            usage
+            ;;
+        *)
+            files+=("$1")
+            shift
+            ;;
+    esac
+done
+
+if [[ -z "$subject" && -z "$msg_file" ]]; then
+    echo "error: commit message (-m or -F) is required" >&2
+    exit 1
+fi
+
+if [[ -n "$subject" && -n "$msg_file" ]]; then
+    echo "error: use either -m or -F, not both" >&2
+    exit 1
+fi
+
+if [[ ${#files[@]} -eq 0 ]]; then
+    echo "error: at least one file path is required" >&2
+    exit 1
+fi
+
+# Prevent accidentally committing unrelated pre-staged changes.
+if ! git diff --cached --quiet; then
+    echo "error: index already has staged changes; unstage them first" >&2
+    exit 1
+fi
+
+if git show-ref --verify --quiet "refs/heads/$branch"; then
+    echo "error: local branch '$branch' already exists" >&2
+    exit 1
+fi
+
+git checkout -b "$branch"
+git add -- "${files[@]}"
+
+if [[ -n "$msg_file" ]]; then
+    git commit -F "$msg_file"
+elif [[ -n "$body" ]]; then
+    git commit -m "$subject" -m "$body"
+else
+    git commit -m "$subject"
+fi
+
+git push -u origin "$branch"
+git checkout "$base"

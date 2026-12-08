@@ -1,88 +1,78 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""Create a branch, commit selected files, push to origin, and return to base."""
 
-# Create a feature branch, commit selected files, push to origin, and return to base branch.
+import argparse
+import subprocess
+import sys
 
-usage() {
-    cat >&2 <<'EOF'
-Usage: git-pr-push <branch> <msg> [-b <body>]... [--base <branch>] -- <file>...
-EOF
-    exit 1
-}
 
-if [[ $# -lt 2 ]]; then
-    usage
-fi
+def run_git(*args):
+    result = subprocess.run(["git", *args])
+    if result.returncode != 0:
+        raise SystemExit(result.returncode)
 
-branch="$1"
-subject="$2"
-shift 2
 
-if [[ "$branch" == "main" || "$branch" == "master" ]]; then
-    echo "error: refusing to push directly to $branch" >&2
-    exit 1
-fi
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        prog="git-pr-push",
+        usage="%(prog)s <branch> <msg> [-b <body>]... [--base <branch>] -- <file>...",
+    )
+    parser.add_argument("branch")
+    parser.add_argument("msg")
+    parser.add_argument("-b", dest="bodies", action="append", default=[])
+    parser.add_argument("--base", default="main")
+    parser.add_argument("files", nargs="*")
 
-if [[ -z "$subject" ]]; then
-    echo "error: commit message is required" >&2
-    exit 1
-fi
+    if "--" in argv:
+        sep = argv.index("--")
+        head = argv[:sep]
+        tail = argv[sep + 1 :]
+    else:
+        head = argv
+        tail = []
 
-base="main"
-bodies=()
-files=()
+    args = parser.parse_args(head)
+    args.files.extend(tail)
+    return args
 
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        -b)
-            [[ $# -ge 2 ]] || usage
-            bodies+=("$2")
-            shift 2
-            ;;
-        --base)
-            [[ $# -ge 2 ]] || usage
-            base="$2"
-            shift 2
-            ;;
-        --)
-            shift
-            files+=("$@")
-            break
-            ;;
-        -h|--help)
-            usage
-            ;;
-        *)
-            files+=("$1")
-            shift
-            ;;
-    esac
-done
 
-if [[ ${#files[@]} -eq 0 ]]; then
-    echo "error: at least one file path is required" >&2
-    exit 1
-fi
+def main(argv):
+    args = parse_args(argv)
+    if args.branch in ("main", "master"):
+        print(f"error: refusing to push directly to {args.branch}", file=sys.stderr)
+        return 1
+    if not args.msg:
+        print("error: commit message is required", file=sys.stderr)
+        return 1
+    if not args.files:
+        print("error: at least one file path is required", file=sys.stderr)
+        return 1
 
-# Prevent accidentally committing unrelated pre-staged changes.
-if ! git diff --cached --quiet; then
-    echo "error: index already has staged changes; unstage them first" >&2
-    exit 1
-fi
+    # Prevent accidentally committing unrelated pre-staged changes.
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"])
+    if staged.returncode != 0:
+        print(
+            "error: index already has staged changes; unstage them first",
+            file=sys.stderr,
+        )
+        return 1
 
-if git show-ref --verify --quiet "refs/heads/$branch"; then
-    echo "error: local branch '$branch' already exists" >&2
-    exit 1
-fi
+    branch_ref = f"refs/heads/{args.branch}"
+    existing = subprocess.run(["git", "show-ref", "--verify", "--quiet", branch_ref])
+    if existing.returncode == 0:
+        print(f"error: local branch '{args.branch}' already exists", file=sys.stderr)
+        return 1
 
-git checkout -b "$branch"
-git add -- "${files[@]}"
+    run_git("checkout", "-b", args.branch)
+    run_git("add", "--", *args.files)
+    commit_args = ["commit", "-m", args.msg]
+    for body in args.bodies:
+        commit_args.extend(["-m", body])
+    run_git(*commit_args)
+    run_git("push", "-u", "origin", args.branch)
+    run_git("checkout", args.base)
+    return 0
 
-commit_args=(-m "$subject")
-for body in "${bodies[@]}"; do
-    commit_args+=(-m "$body")
-done
-git commit "${commit_args[@]}"
 
-git push -u origin "$branch"
-git checkout "$base"
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

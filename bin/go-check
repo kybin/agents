@@ -1,37 +1,41 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""Run go vet, go test, and go build in a target module directory."""
 
-# Run go vet, go test, and go build in a target module directory.
+import argparse
+import os
+import subprocess
+import sys
 
-usage() {
-    cat >&2 <<'EOF'
-Usage: go-check [dir] [--no-build]
-EOF
-    exit 1
-}
 
-dir="."
-run_build=1
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        prog="go-check",
+        usage="%(prog)s [dir] [--no-build]",
+    )
+    parser.add_argument("dir", nargs="?", default=".")
+    parser.add_argument("--no-build", action="store_true")
+    return parser.parse_args(argv)
 
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --no-build)
-            run_build=0
-            shift
-            ;;
-        -h|--help)
-            usage
-            ;;
-        *)
-            dir="$1"
-            shift
-            ;;
-    esac
-done
 
-cd "$dir"
-go vet ./...
-go test ./...
-if [[ "$run_build" -eq 1 ]]; then
-    go build ./...
-fi
+def main(argv):
+    args = parse_args(argv)
+    if not os.path.isdir(args.dir):
+        print(f"error: directory not found: {args.dir}", file=sys.stderr)
+        return 1
+
+    commands = [
+        ["go", "vet", "./..."],
+        ["go", "test", "./..."],
+    ]
+    if not args.no_build:
+        commands.append(["go", "build", "./..."])
+
+    for cmd in commands:
+        result = subprocess.run(cmd, cwd=args.dir)
+        if result.returncode != 0:
+            return result.returncode
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -1,65 +1,67 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""Sync base branch with origin, optionally prune merged branches or rebase a PR branch."""
 
-# Sync base branch with origin, optionally prune merged branches or rebase a PR branch.
+import argparse
+import subprocess
+import sys
 
-usage() {
-    cat >&2 <<'EOF'
-Usage:
-  git-sync-main [--base <branch>] [--prune]
-  git-sync-main [--base <branch>] --rebase <branch>
-EOF
-    exit 1
-}
 
-base="main"
-prune=0
-rebase_branch=""
+def run_git(*args):
+    result = subprocess.run(["git", *args])
+    if result.returncode != 0:
+        raise SystemExit(result.returncode)
 
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --base)
-            [[ $# -ge 2 ]] || usage
-            base="$2"
-            shift 2
-            ;;
-        --prune)
-            prune=1
-            shift
-            ;;
-        --rebase)
-            [[ $# -ge 2 ]] || usage
-            rebase_branch="$2"
-            shift 2
-            ;;
-        -h|--help)
-            usage
-            ;;
-        *)
-            usage
-            ;;
-    esac
-done
 
-git checkout "$base"
-git fetch --prune origin
-git pull --ff-only origin "$base"
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        prog="git-sync-main",
+        usage=(
+            "%(prog)s [--base <branch>] [--prune]\n"
+            "       %(prog)s [--base <branch>] --rebase <branch>"
+        ),
+    )
+    parser.add_argument("--base", default="main")
+    parser.add_argument("--prune", action="store_true")
+    parser.add_argument("--rebase", metavar="BRANCH")
+    return parser.parse_args(argv)
 
-if [[ -n "$rebase_branch" ]]; then
-    git checkout "$rebase_branch"
-    git rebase "$base"
-    git push --force-with-lease origin "$rebase_branch"
-    git checkout "$base"
-    exit 0
-fi
 
-if [[ "$prune" -eq 1 ]]; then
-    # Delete local branches already merged into the base branch.
-    while IFS= read -r branch; do
-        branch="${branch#"${branch%%[![:space:]]*}"}"
-        if [[ -z "$branch" || "$branch" == "$base" || "$branch" == \** ]]; then
+def prune_merged(base):
+    result = subprocess.run(
+        ["git", "branch", "--merged", base],
+        stdout=subprocess.PIPE,
+        universal_newlines=True,
+    )
+    if result.returncode != 0:
+        raise SystemExit(result.returncode)
+    for line in result.stdout.splitlines():
+        branch = line.strip()
+        if not branch:
             continue
-        fi
-        git branch -d "$branch"
-    done < <(git branch --merged "$base")
-fi
+        if branch == base:
+            continue
+        if branch.startswith(("*", "+")):
+            continue
+        run_git("branch", "-d", branch)
+
+
+def main(argv):
+    args = parse_args(argv)
+    run_git("checkout", args.base)
+    run_git("fetch", "--prune", "origin")
+    run_git("pull", "--ff-only", "origin", args.base)
+
+    if args.rebase:
+        run_git("checkout", args.rebase)
+        run_git("rebase", args.base)
+        run_git("push", "--force-with-lease", "origin", args.rebase)
+        run_git("checkout", args.base)
+        return 0
+
+    if args.prune:
+        prune_merged(args.base)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

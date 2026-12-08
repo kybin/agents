@@ -52,6 +52,8 @@
 - After a commit is done, if anything worth remembering going forward was
   learned, suggest updating the repository's `DESIGN.md`. Skip minor details.
 - After pushing a branch, always switch back to `main`.
+- Pass commit messages inline with `-m` (not `-F` with a file) so the user can
+  read the message before approving.
 
 ## Shell Commands
 - Chain sequential commands that share the same sandbox mode with `&&` in a
@@ -92,9 +94,9 @@
 
 ## Helper Scripts
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
-- `git-pr-push <branch> (-m <msg> [-b <body>] | -F <file>) -- <files...>`:
-  create a branch, commit selected files, push to `origin`, and return to
-  `main`. Run directly outside the sandbox.
+- `git-pr-push <branch> <msg> [-b <body>]... -- <files...>`: create a branch,
+  commit selected files, push to `origin`, and return to `main`. Run directly
+  outside the sandbox.
 - `git-sync-main [--prune | --rebase <branch>]`: fast-forward `main` from
   `origin/main`, optionally prune merged local branches, or rebase a branch
   onto `main` and push with `--force-with-lease`. Run directly outside the

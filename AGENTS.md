@@ -56,6 +56,10 @@
   read the message before approving.
 
 ## Shell Commands
+- When a command needs network access, remote hosts, or access outside the
+  workspace (such as `ansible`, `ssh`, `curl`, or tools writing to `$HOME`),
+  and the user or a rule asks for or allows it, run it directly outside the
+  sandbox instead of trying inside the sandbox first.
 - Chain sequential commands that share the same sandbox mode with `&&` in a
   single command call when possible.
 

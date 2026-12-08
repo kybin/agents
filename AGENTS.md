@@ -26,6 +26,8 @@
   confirmation before committing.
 
 ## File Modifications
+- Do not edit files when the user is only asking a question or discussing an
+  issue. Only modify files when the user asks for an edit.
 - Outside a version-controlled repository (such as git or hg), always show the
   proposed changes in chat first and wait for user approval.
 - Inside a version-controlled repository where changes can be reverted, apply
@@ -47,6 +49,9 @@
 - Do not commit right after applying a follow-up edit or answering a
   question, even if the user asked to commit earlier. Always wait for a
   fresh confirmation before committing.
+- After a commit is done, if anything worth remembering going forward was
+  learned, suggest updating the repository's `DESIGN.md`. Skip minor details.
+- After pushing a branch, always switch back to `main`.
 
 ## Shell Commands
 - Chain sequential commands that share the same sandbox mode with `&&` in a

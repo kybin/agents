@@ -134,13 +134,23 @@
   keep those in skills or code.
 
 ## Planning
-- When asked to plan or design a complex task, always write a plan.
-- Start by adding `TODO-*` to `.gitignore` if it is not already there, then
-  create `TODO-{plan}.md` in the repository root with one line for the key
-  point of each step.
-- Reference `TODO-{plan}.md` in the plan artifact.
-- As each step is completed, delete its line from `TODO-{plan}.md`, and remove
-  the file once all steps are done.
+- When asked to plan or design a complex task, always write a plan. Do not
+  start working on the planned tasks during planning.
+- When planning or mapping out tasks in a repository, propose adding
+  `TODO*.md` to `.gitignore` if it is not already there. Once approved, only
+  update `.gitignore` and stop.
+- Use `TODO.md` in the repository root as the entry point. Write one line for
+  the key point of each item in every TODO file.
+- Break larger tasks down by having a TODO reference smaller `TODO-{name}.md`
+  files. Every `TODO-{name}.md` file must trace back up to `TODO.md`.
+- When new TODOs come up, insert them in the right place in `TODO.md` or a
+  child `TODO-{name}.md` file.
+- A TODO that does not reference another TODO is a leaf TODO.
+- Reference `TODO.md` in the plan artifact.
+- Work from leaf TODOs first, completing only one leaf TODO step per turn and
+  stopping. Follow references down to the next leaf TODO, complete it, and
+  delete its line. Whenever a TODO file becomes empty, remove it and delete
+  its line in the parent TODO before stopping.
 
 ## Orchestration
 - The orchestrator reviews workers' output and has them fix any issues found.

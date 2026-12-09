@@ -31,9 +31,8 @@
   approach solves the root problem.
 - Use `edit_file` instead of `write_file` when modifying existing files so
   changes appear as a clear diff.
-- After applying a small edit (up to about 30 changed lines), show its diff in
-  chat, or show newly added code with syntax highlighting when the edit mostly
-  adds new code. For larger edits, summarize the changes instead.
+- After editing files, summarize what changed instead of repeating the diff in
+  chat.
 - Before proposing to remove or removing an unused feature or function, check
   its history to see when and why it was added and why it became unused. Share
   that context with the user and record it in the commit message.
@@ -46,9 +45,11 @@
   syncing or rebasing onto `main`. Always switch back to `main` after pushing a
   branch.
 - Keep commits small, typically around 10 to 30 lines per commit.
-- Do not carry an earlier commit request across turns after applying a
-  follow-up edit or answering a question. Commit only when explicitly asked in
-  the current turn.
+- When asked to edit files in a git repository, commit the changes right away
+  so the user can inspect them with `git show`.
+- When asked to make a group of changes, split them into multiple focused
+  commits and report the range as `<before>..<last>` so the user can inspect
+  all of them with `git show <before>..<last>`.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.

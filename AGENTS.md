@@ -31,8 +31,6 @@
   approach solves the root problem.
 - Use `edit_file` instead of `write_file` when modifying existing files so
   changes appear as a clear diff.
-- After editing files, summarize what changed instead of repeating the diff in
-  chat.
 - Before proposing to remove or removing an unused feature or function, check
   its history to see when and why it was added and why it became unused. Share
   that context with the user and record it in the commit message.
@@ -50,6 +48,8 @@
 - When asked to make a group of changes, split them into multiple focused
   commits and report the range as `<before>..<last>` so the user can inspect
   all of them with `git show <before>..<last>`.
+- If the last commit has not been pushed yet and the user asks for a fix
+  related to it, amend the last commit instead of creating a new one.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.

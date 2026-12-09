@@ -130,3 +130,12 @@
 - Write `DESIGN.md` around abstract domain rules, invariants, and design
   intent. Omit DB table names, column names, and low-level symbol details;
   keep those in skills or code.
+
+## Planning
+- When asked to plan or design a complex task, always write a plan.
+- Start by adding `TODO-*` to `.gitignore` if it is not already there, then
+  create `TODO-{plan}.md` in the repository root with one line for the key
+  point of each step.
+- Reference `TODO-{plan}.md` in the plan artifact.
+- As each step is completed, delete its line from `TODO-{plan}.md`, and remove
+  the file once all steps are done.

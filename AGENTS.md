@@ -141,3 +141,7 @@
 - Reference `TODO-{plan}.md` in the plan artifact.
 - As each step is completed, delete its line from `TODO-{plan}.md`, and remove
   the file once all steps are done.
+
+## Orchestration
+- The orchestrator reviews workers' output and has them fix any issues found.
+- When a decision is needed, let the user decide.

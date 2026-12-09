@@ -17,8 +17,8 @@
 ## File Modifications
 - Do not edit files when the user is only asking a question or discussing an
   issue. Only modify files when the user asks for an edit.
-- Outside a version-controlled repository (such as git or hg), always show the
-  proposed changes in chat first and wait for user approval.
+- Before modifying files outside the current repository, always show the
+  proposed changes and ask for approval first, regardless of mode.
 - Inside a version-controlled repository where changes can be reverted, apply
   small or straightforward edits directly and explain what changed.
 - Even inside a version-controlled repository, show the proposed changes first

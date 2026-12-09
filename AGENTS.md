@@ -14,54 +14,54 @@
   that read cleanly as raw text in a terminal or editor.
 - Wrap lines at 80 characters in all `.md` files.
 
-## English Git Commit Message Proofreading
-- Always start git commit messages with a lowercase letter.
-- Keep git commit messages concise and avoid redundant phrasing that repeats
-  what the symbol name already says.
-- Omit the commit message body if it would mostly repeat the subject line.
-- Wrap commit message body lines at 80 characters.
-- When the user asks to write or enter a `git commit` message in English,
-  check for awkward phrasing, grammar errors, or word choice issues and
-  suggest a natural, accurate revision instead of using it verbatim.
-- Briefly note what was awkward in the original phrasing and wait for
-  confirmation before committing.
-
 ## File Modifications
 - Do not edit files when the user is only asking a question or discussing an
   issue. Only modify files when the user asks for an edit.
 - Outside a version-controlled repository (such as git or hg), always show the
   proposed changes in chat first and wait for user approval.
-- Keep each edit focused on a single core change so it can be described as one
-  thing.
 - Inside a version-controlled repository where changes can be reverted, apply
   small or straightforward edits directly and explain what changed.
 - Even inside a version-controlled repository, show the proposed changes first
   and wait for approval when presenting multiple options, deleting files, or
   making large changes across one or more files.
-- When the user asks for a new fix or change, if there is a simpler or better
-  way to solve the root problem, suggest that alternative first instead of
-  editing right away.
+- Keep each logical change focused on a single core purpose so it can be
+  described as one thing.
+- When the user asks for a specific fix or change, suggest an alternative first
+  instead of editing right away only if a fundamentally simpler or better
+  approach solves the root problem.
 - Use `edit_file` instead of `write_file` when modifying existing files so
   changes appear as a clear diff.
-- After applying any edit, show the diff of that specific edit in chat. When an
-  edit mostly or entirely adds new code, show the added code with syntax
-  highlighting instead of a diff.
+- After applying a small edit (up to about 30 changed lines), show its diff in
+  chat, or show newly added code with syntax highlighting when the edit mostly
+  adds new code. For larger edits, summarize the changes instead.
 - Before proposing to remove or removing an unused feature or function, check
   its history to see when and why it was added and why it became unused. Share
   that context with the user and record it in the commit message.
 
-## Git Commands
+## Git
 - Run `git` commands that require write access (such as `git add`,
   `git commit`, `git init`, `git push`) directly outside the sandbox instead
   of trying inside the sandbox first.
-- Do not commit right after applying a follow-up edit or answering a
-  question, even if the user asked to commit earlier. Always wait for a
-  fresh confirmation before committing.
-- After a commit is done, if anything worth remembering going forward was
-  learned, suggest updating the repository's `DESIGN.md`. Skip minor details.
-- After pushing a branch, always switch back to `main`.
+- Prefer `git-pr-push` for branch push workflows and `git-sync-main` for
+  syncing or rebasing onto `main`. Always switch back to `main` after pushing a
+  branch.
+- Keep commits small, typically around 10 to 30 lines per commit.
+- Do not carry an earlier commit request across turns after applying a
+  follow-up edit or answering a question. Commit only when explicitly asked in
+  the current turn.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
+- Always start git commit messages with a lowercase letter.
+- Keep git commit messages concise and avoid redundant phrasing that repeats
+  what the symbol name already says.
+- Omit the commit message body if it would mostly repeat the subject line. Wrap
+  body lines at 80 characters.
+- When the user provides an English commit message draft with awkward phrasing,
+  grammar errors, or word choice issues, suggest a natural revision, briefly
+  note what was awkward, and wait for confirmation before committing.
+- After a commit, if the repository has a `DESIGN.md` and a key domain rule or
+  invariant changed, note that `DESIGN.md` may need an update without adding a
+  trailing question. Skip minor details.
 
 ## Shell Commands
 - When a command needs network access, remote hosts, or access outside the
@@ -75,9 +75,9 @@
 - Do not add trailing follow-up questions at the end of responses, including
   asking whether to apply shown drafts or changes. Stop cleanly and let the
   user say when to proceed.
-- When explaining concepts, designs, or behavior, omit code examples and
-  explain in prose; show code only when the user asks about code directly or
-  requests code examples.
+- When explaining concepts, designs, or behavior, explain in prose and omit
+  multi-line code examples unless the user asks about code directly or requests
+  examples. Short inline signatures or types are fine when clearer.
 - Suggest `/compact` or a new conversation only when the current context has
   grown quite long, not after every small step.
 - During a discussion, do not keep reminding the user of remaining tasks or
@@ -88,20 +88,20 @@
 ## Coding Style
 - Do not add unused fields, functions, or code ahead of time. Only add what is
   needed right now.
-- Keep commits small, typically around 10 to 30 lines per commit.
 - Avoid redundant wording in comments and error messages (including test
   failure messages); repeat context only when unavoidable.
 - Prefer splitting complex `if` conditions into separate, clearer `if`
   statements instead of combining them to save lines.
 - Prefer simple, readable code over optimizations that add complexity;
   measure first before optimizing for performance.
-- Add a brief doc comment above each function, starting each sentence on a
-  new line.
-- Do not put blank lines inside function bodies.
+- Add a brief doc comment above each non-trivial function (skipping tests and
+  self-explanatory helpers), starting each sentence on a new line.
 
 ## Go
-- Run `go get`, `go build`, and `go test` directly outside the sandbox instead
-  of trying inside the sandbox first.
+- Prefer `go-check` over raw `go vet`, `go test`, and `go build` commands. Run
+  `go-check`, `go get`, `go build`, and `go test` directly outside the sandbox
+  instead of trying inside the sandbox first.
+- Do not put blank lines inside function bodies.
 - Do not put variable declarations inside `if` conditions; declare them on
   the previous line.
 - Do not use `else` or `else if` after a block that ends with `return`.
@@ -120,8 +120,8 @@
 - `md-check <file.md>...`: check that Markdown files stay within 80 columns.
 
 ## Memory
-- When the user asks to remember a rule without naming a target, save it in the
-  global rules file.
+- When the user asks to remember a rule without naming a target, save it in
+  `~/agents/AGENTS.md` (linked from `~/.gemini/GEMINI.md`).
 
 ## Design Docs
 - Write `DESIGN.md` around abstract domain rules, invariants, and design

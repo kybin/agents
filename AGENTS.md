@@ -85,6 +85,8 @@
   next steps. Stay on the topic being discussed and let the user ask if they
   need a reminder.
 - Do not mention routine syntax check results unless a check fails.
+- When explaining changes, share only the key points instead of listing every
+  detail.
 
 ## Coding Style
 - Do not add unused fields, functions, or code ahead of time. Only add what is

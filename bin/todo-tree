@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Print the remaining TODO hierarchy from a TODO file."""
+
+import argparse
+import os
+import re
+import sys
+
+HEADING_RE = re.compile(r"^#\s+.+$")
+ITEM_RE = re.compile(r"^(\s*)[-*]\s+(.*)$")
+REF_RE = re.compile(r"\(`(TODO-[A-Za-z0-9._-]+\.md)`\)$")
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        prog="todo-tree",
+        usage="%(prog)s [file]",
+    )
+    parser.add_argument(
+        "file",
+        nargs="?",
+        default="TODO.md",
+        help="TODO file to read (default: TODO.md in current directory)",
+    )
+    return parser.parse_args(argv)
+
+
+# Print bullet items from path and expand trailing (`TODO-{name}.md`) links.
+def render_file(path, indent, stack, show_heading=False):
+    abs_path = os.path.abspath(path)
+    base_dir = os.path.dirname(abs_path)
+    next_stack = stack | {abs_path}
+    ok = True
+    with open(abs_path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.rstrip()
+            if show_heading:
+                if HEADING_RE.match(line):
+                    print(line)
+                    print()
+                    show_heading = False
+                    continue
+            match = ITEM_RE.match(line)
+            if not match:
+                continue
+            show_heading = False
+            lead, text = match.groups()
+            item_indent = indent + len(lead)
+            print(f"{' ' * item_indent}- {text}")
+            ref_match = REF_RE.search(text)
+            if not ref_match:
+                continue
+            ref = ref_match.group(1)
+            child_abs = os.path.abspath(os.path.join(base_dir, ref))
+            if child_abs in next_stack:
+                print(f"{' ' * (item_indent + 2)}- [cycle: {ref}]")
+                ok = False
+                continue
+            if not os.path.isfile(child_abs):
+                print(f"{' ' * (item_indent + 2)}- [missing: {ref}]")
+                ok = False
+                continue
+            if not render_file(child_abs, item_indent + 2, next_stack):
+                ok = False
+    return ok
+
+
+def main(argv):
+    args = parse_args(argv)
+    if not os.path.isfile(args.file):
+        print(f"error: file not found: {args.file}", file=sys.stderr)
+        return 1
+    return 0 if render_file(args.file, 0, set(), show_heading=True) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

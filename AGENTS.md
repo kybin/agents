@@ -31,9 +31,10 @@
   approach solves the root problem.
 - Use `edit_file` instead of `write_file` when modifying existing files so
   changes appear as a clear diff.
-- Before proposing to remove or removing an unused feature or function, check
-  its history to see when and why it was added and why it became unused. Share
-  that context with the user and record it in the commit message.
+- Before proposing to remove or removing unused code that was left behind,
+  check its history to see when and why it was added and why it became unused.
+  Share that context with the user and record it in the commit message. Do not
+  apply this rule to intentional behavior changes.
 
 ## Git
 - Run `git` commands that require write access (such as `git add`,

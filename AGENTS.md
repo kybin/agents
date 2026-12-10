@@ -114,6 +114,8 @@
 - Do not put variable declarations inside `if` conditions; declare them on
   the previous line.
 - Do not use `else` or `else if` after a block that ends with `return`.
+- Use Go-style command-line flags with a single `-` for both short and long
+  names.
 
 ## Helper Scripts
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:

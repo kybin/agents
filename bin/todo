@@ -13,7 +13,7 @@ REF_RE = re.compile(r"\(`(TODO-[A-Za-z0-9._-]+\.md)`\)$")
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(
-        prog="todo-tree",
+        prog="todo",
         usage="%(prog)s [file]",
     )
     parser.add_argument(

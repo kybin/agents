@@ -103,6 +103,8 @@
 - Add a brief doc comment above each non-trivial function (skipping tests and
   self-explanatory helpers), starting each sentence on a new line.
 - In long functions, use brief single-line comments to separate logical steps.
+- Place comments that explain a branch inside the `if` block, not above it,
+  so they do not look like step comments in the main flow.
 
 ## Go
 - Prefer `go-check` over raw `go vet`, `go test`, and `go build` commands. Run

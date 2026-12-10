@@ -49,6 +49,7 @@
 - When asked to make a group of changes, split them into multiple focused
   commits and report the range as `<before>..<last>` so the user can inspect
   all of them with `git show <before>..<last>`.
+- Include a new function and its paired tests in the same commit.
 - If recent commits have not been pushed yet and the user asks for a fix or
   rework related to them, amend or rebase those unpushed commits to keep the
   history clean instead of stacking fixup commits on top.

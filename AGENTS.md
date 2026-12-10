@@ -150,7 +150,7 @@
   child `TODO-{name}.md` file.
 - A TODO that does not reference another TODO is a leaf TODO.
 - Reference `TODO.md` in the plan artifact.
-- Work from leaf TODOs first, completing only one leaf TODO step per turn and
+- Work from leaf TODOs first, completing only one leaf TODO line per turn and
   stopping. Follow references down to the next leaf TODO, complete it, and
   delete its line. Whenever a TODO file becomes empty, remove it and delete
   its line in the parent TODO before stopping.

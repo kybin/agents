@@ -14,11 +14,21 @@ import tty
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         prog="git-walk",
-        usage="%(prog)s [branch] [--base <branch>]",
+        usage="%(prog)s [ref] [base] [--base <ref>]",
     )
     parser.add_argument("branch", nargs="?", default="HEAD")
-    parser.add_argument("--base", default="main")
-    return parser.parse_args(argv)
+    parser.add_argument("base", nargs="?", default=None)
+    parser.add_argument("--base", dest="base_opt", default=None)
+    args = parser.parse_args(argv)
+    if args.base is not None:
+        if args.base_opt is not None:
+            parser.error("cannot specify both positional base and --base")
+        return args
+    if args.base_opt is not None:
+        args.base = args.base_opt
+        return args
+    args.base = "main"
+    return args
 
 
 def git_output(args, cwd=None):

@@ -1,5 +1,7 @@
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
 import os
 import pty
 import select
@@ -58,9 +60,68 @@ class GitWalkTests(unittest.TestCase):
         self.assertEqual(default_args.branch, "HEAD")
         self.assertEqual(default_args.base, "main")
 
+        pos_args = git_walk.parse_args(["feat", "dev"])
+        self.assertEqual(pos_args.branch, "feat")
+        self.assertEqual(pos_args.base, "dev")
+
         custom_args = git_walk.parse_args(["feat", "--base", "dev"])
         self.assertEqual(custom_args.branch, "feat")
         self.assertEqual(custom_args.base, "dev")
+
+        base_only = git_walk.parse_args(["--base", "dev"])
+        self.assertEqual(base_only.branch, "HEAD")
+        self.assertEqual(base_only.base, "dev")
+
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as ctx:
+                git_walk.parse_args(["feat", "dev", "--base", "other"])
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_positional_base_branch_and_commit(self):
+        commit_file(self.repo, "a.txt", "base\n", "base commit")
+        run_git(self.repo, "checkout", "-b", "dev")
+        commit_file(self.repo, "dev.txt", "dev\n", "dev commit")
+        run_git(self.repo, "checkout", "-b", "feat")
+        first = commit_file(self.repo, "a.txt", "one\n", "first feat")
+        second = commit_file(self.repo, "a.txt", "two\n", "second feat")
+        third = commit_file(self.repo, "a.txt", "three\n", "third feat")
+
+        by_branch = subprocess.run(
+            [SCRIPT_PATH, "feat", "dev"],
+            cwd=self.repo,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        )
+        self.assertTrue(by_branch.stdout.splitlines()[0].startswith("[1/3] "))
+        self.assertTrue(by_branch.stdout.splitlines()[0].endswith(" first feat"))
+
+        by_commit = subprocess.run(
+            [SCRIPT_PATH, "feat", first],
+            cwd=self.repo,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        )
+        self.assertTrue(by_commit.stdout.splitlines()[0].startswith("[1/2] "))
+        self.assertTrue(by_commit.stdout.splitlines()[0].endswith(" second feat"))
+
+        by_short_commits = subprocess.run(
+            [SCRIPT_PATH, third[:7], second[:7]],
+            cwd=self.repo,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        )
+        self.assertTrue(
+            by_short_commits.stdout.splitlines()[0].startswith("[1/1] ")
+        )
+        self.assertTrue(
+            by_short_commits.stdout.splitlines()[0].endswith(" third feat")
+        )
 
     def test_list_commits_from_fork_in_order(self):
         commit_file(self.repo, "a.txt", "base\n", "base commit")

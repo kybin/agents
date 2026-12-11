@@ -196,6 +196,58 @@ class GitWalkTests(unittest.TestCase):
         self.assertEqual(git_walk.next_scroll(15, "G", 50, 10), 40)
         self.assertEqual(git_walk.next_scroll(40, "g", 50, 10), 0)
 
+    def test_commit_stepping_with_alt_pgup_and_pgdown(self):
+        self.assertEqual(git_walk.next_commit_index(0, "\x1b[5;3~", 3), 0)
+        self.assertEqual(git_walk.next_commit_index(0, "\x1b[6;3~", 3), 1)
+        self.assertEqual(git_walk.next_commit_index(1, "\x1b\x1b[6~", 3), 2)
+        self.assertEqual(git_walk.next_commit_index(2, "\x1b[6;3~", 3), 2)
+        self.assertEqual(git_walk.next_commit_index(2, "\x1b\x1b[5~", 3), 1)
+
+        commit_file(self.repo, "a.txt", "base\n", "base commit")
+        run_git(self.repo, "checkout", "-b", "feat")
+        commit_file(self.repo, "a.txt", "one\n", "first feat")
+        commit_file(self.repo, "a.txt", "two\n", "second feat")
+
+        master_fd, slave_fd = pty.openpty()
+        try:
+            proc = subprocess.Popen(
+                [SCRIPT_PATH, "feat"],
+                cwd=self.repo,
+                stdin=slave_fd,
+                stdout=slave_fd,
+                stderr=slave_fd,
+            )
+            os.close(slave_fd)
+            slave_fd = None
+            output = b""
+            stage = 0
+            while True:
+                ready, _, _ = select.select([master_fd], [], [], 5.0)
+                self.assertTrue(ready, "timed out reading from viewer pty")
+                try:
+                    chunk = os.read(master_fd, 4096)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                output += chunk
+                if stage == 0 and b"first feat" in output:
+                    os.write(master_fd, b"\x1b[6;3~")
+                    stage = 1
+                elif stage == 1 and b"second feat" in output:
+                    second_pos = output.index(b"second feat")
+                    os.write(master_fd, b"\x1b[5;3~")
+                    stage = 2
+                elif stage == 2 and b"first feat" in output[second_pos:]:
+                    os.write(master_fd, b"q")
+                    stage = 3
+            self.assertEqual(proc.wait(timeout=5), 0)
+            self.assertEqual(stage, 3)
+        finally:
+            if slave_fd is not None:
+                os.close(slave_fd)
+            os.close(master_fd)
+
 
 if __name__ == "__main__":
     unittest.main()

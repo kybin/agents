@@ -108,6 +108,7 @@ def read_key(fd):
         return "\x1b"
     buf.extend(nxt)
     if nxt == b"\x1b":
+        # Some terminals emit ESC before CSI for Alt-modified keys.
         ready, _, _ = select.select([fd], [], [], 0.03)
         if not ready:
             return buf.decode("latin1")
@@ -122,6 +123,8 @@ def read_key(fd):
         return buf.decode("latin1")
     if nxt != b"[":
         return buf.decode("latin1")
+
+    # Read CSI sequence bytes up to the terminating byte in 0x40..0x7E.
     while True:
         ready, _, _ = select.select([fd], [], [], 0.03)
         if not ready:
@@ -155,20 +158,43 @@ def next_scroll(scroll, key, total_lines, body_rows):
     return clamped
 
 
+# Compute the next clamped commit index for Alt+PgUp and Alt+PgDown keys.
+def next_commit_index(index, key, total):
+    if total <= 0:
+        return 0
+    if key in ("\x1b[5;3~", "\x1b\x1b[5~"):
+        return max(0, index - 1)
+    if key in ("\x1b[6;3~", "\x1b\x1b[6~"):
+        return min(total - 1, index + 1)
+    return index
+
+
+def load_view(commits, index):
+    rendered = format_commit(commits[index], index, len(commits), color=True)
+    if rendered is None:
+        return None
+    header, diff = rendered
+    return header, diff.splitlines()
+
+
 # Display commits interactively in the terminal alternate screen.
 def run_viewer(commits):
-    rendered = format_commit(commits[0], 0, len(commits), color=True)
-    if rendered is None:
+    index = 0
+    view = load_view(commits, index)
+    if view is None:
         return 1
-    header, diff = rendered
-    lines = diff.splitlines()
+    header, lines = view
     scroll = 0
+
+    # Enter alternate screen and raw terminal input mode.
     fd = sys.stdin.fileno()
     old_attrs = termios.tcgetattr(fd)
     sys.stdout.write("\x1b[?1049h\x1b[?25l")
     sys.stdout.flush()
     try:
         tty.setraw(fd, termios.TCSADRAIN)
+
+        # Render the active commit diff and process navigation keys.
         while True:
             size = shutil.get_terminal_size((80, 24))
             width = size.columns or 80
@@ -181,6 +207,15 @@ def run_viewer(commits):
             key = read_key(fd)
             if not key or key in ("q", "\x03"):
                 return 0
+            new_index = next_commit_index(index, key, len(commits))
+            if new_index != index:
+                view = load_view(commits, new_index)
+                if view is None:
+                    return 1
+                index = new_index
+                header, lines = view
+                scroll = 0
+                continue
             scroll = next_scroll(scroll, key, len(lines), body_rows)
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_attrs)

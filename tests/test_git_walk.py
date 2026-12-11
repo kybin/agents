@@ -118,20 +118,17 @@ class GitWalkTests(unittest.TestCase):
         )
         self.assertEqual(empty.stdout, "no commits after main on main\n")
 
-    def test_fit_width_and_render_frame(self):
-        self.assertEqual(git_walk.fit_width("abc", 5), "abc  ")
-        self.assertEqual(git_walk.fit_width("가나다", 5), "가나 ")
-
+    def test_render_frame(self):
         frame = git_walk.render_frame(
             "[1/2] abc first",
             ["\t+added", "-removed", "extra"],
             0,
-            20,
             4,
         )
         rows = frame.split("\r\n")
         self.assertEqual(len(rows), 4)
-        self.assertIn("\x1b[7m[1/2] abc first     \x1b[0m", rows[0])
+        self.assertIn("[1/2] abc first\x1b[0m\x1b[K", rows[0])
+        self.assertNotIn("\x1b[7m", rows[0])
         self.assertEqual(rows[1], "        +added\x1b[0m\x1b[K")
         self.assertEqual(rows[2], "-removed\x1b[0m\x1b[K")
         self.assertTrue(rows[3].startswith("extra\x1b[0m\x1b[K"))

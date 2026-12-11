@@ -83,6 +83,41 @@ class GitWalkCompletionTests(unittest.TestCase):
             run_completion(self.repo, ["git-walk", "--base", "=", "v"]),
             ["v1.0"],
         )
+        self.assertEqual(
+            set(run_completion(self.repo, ["git-walk", "feat/login", ""])),
+            expected,
+        )
+        self.assertEqual(
+            run_completion(self.repo, ["git-walk", "feat/login", "ma"]),
+            ["main"],
+        )
+        self.assertEqual(
+            run_completion(self.repo, ["git-walk", "feat/login", "main", ""]),
+            [],
+        )
+        self.assertEqual(
+            run_completion(self.repo, ["git-walk", "feat/login", "main", "--"]),
+            [],
+        )
+        self.assertEqual(
+            set(run_completion(self.repo, ["git-walk", "--base", "main", ""])),
+            expected,
+        )
+        self.assertEqual(
+            run_completion(
+                self.repo,
+                ["git-walk", "--base", "main", "feat/login", ""],
+            ),
+            [],
+        )
+        self.assertEqual(
+            set(run_completion(self.repo, ["git", "walk", "feat/login", ""])),
+            expected,
+        )
+        self.assertEqual(
+            run_completion(self.repo, ["git", "walk", "feat/login", "main", ""]),
+            [],
+        )
 
     def test_install_completions(self):
         with tempfile.TemporaryDirectory() as home_dir:

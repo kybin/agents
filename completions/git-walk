@@ -6,7 +6,7 @@ _git_walk_refs() {
         refs/heads refs/remotes refs/tags 2>/dev/null || true
 }
 
-# Complete branch refs and --base options for git-walk.
+# Complete positional refs and --base options for git-walk.
 _git_walk() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     local prev="${COMP_WORDS[COMP_CWORD - 1]}"
@@ -25,11 +25,61 @@ _git_walk() {
         COMPREPLY=($(compgen -W "$(_git_walk_refs)" -- "$cur" || true))
         return
     fi
+
+    # Count prior positional refs and check if --base was already given.
+    local start=1
+    if [[ "${COMP_WORDS[0]}" == "git" ]]; then
+        if (( COMP_CWORD >= 2 )); then
+            if [[ "${COMP_WORDS[1]}" == "walk" ]]; then
+                start=2
+            fi
+        fi
+    fi
+    local positional=0
+    local has_base=0
+    local i
+    for (( i = start; i < COMP_CWORD; i++ )); do
+        local word="${COMP_WORDS[i]}"
+        if [[ "$word" == "--base" ]]; then
+            has_base=1
+            if (( i + 1 < COMP_CWORD )); then
+                if [[ "${COMP_WORDS[i + 1]}" == "=" ]]; then
+                    i=$((i + 2))
+                else
+                    i=$((i + 1))
+                fi
+            fi
+            continue
+        fi
+        if [[ "$word" == --base=* ]]; then
+            has_base=1
+            continue
+        fi
+        if [[ "$word" != -* ]]; then
+            positional=$((positional + 1))
+        fi
+    done
+
     if [[ "$cur" == -* ]]; then
-        COMPREPLY=($(compgen -W "--base" -- "$cur" || true))
+        if (( has_base == 0 )); then
+            if (( positional < 2 )); then
+                COMPREPLY=($(compgen -W "--base" -- "$cur" || true))
+                return
+            fi
+        fi
+        COMPREPLY=()
         return
     fi
-    COMPREPLY=($(compgen -W "$(_git_walk_refs)" -- "$cur" || true))
+
+    local max_pos=2
+    if (( has_base == 1 )); then
+        max_pos=1
+    fi
+    if (( positional < max_pos )); then
+        COMPREPLY=($(compgen -W "$(_git_walk_refs)" -- "$cur" || true))
+        return
+    fi
+    COMPREPLY=()
 }
 
 complete -F _git_walk git-walk

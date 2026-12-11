@@ -161,6 +161,9 @@
   delete its line, or explain an alternative or why it is not needed. Whenever
   a TODO file becomes empty, remove it and delete its line in the parent TODO
   before stopping.
+- When there is no prior context and the user gives a short prompt to continue
+  (such as "next", "let's go", or "proceed"), run `todo` to find the next task
+  and work on the first leaf TODO.
 
 ## Orchestration
 - The orchestrator reviews workers' output and has them fix any issues found.

@@ -155,6 +155,9 @@
 - Use `TODO.md` in the repository root as the entry point. Do not write TODOs
   directly in `TODO.md`; always write detailed TODOs in separate
   `TODO-{name}.md` files and only reference them from `TODO.md`.
+- Each direct TODO in `TODO.md` maps to one git branch. Do all work under it on
+  that branch, and split tasks into well-sized direct TODOs so each branch
+  stays focused and manageable.
 - Start each TODO file with a `#` heading and write one line for the key point
   of each item. Reference one child file at the end of a line as
   ``(`TODO-{name}.md`)``, and break larger tasks down further in the same way.

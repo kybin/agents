@@ -177,6 +177,25 @@ class GitWalkTests(unittest.TestCase):
                 os.close(slave_fd)
             os.close(master_fd)
 
+    def test_read_key_and_next_scroll(self):
+        read_fd, write_fd = os.pipe()
+        try:
+            os.write(write_fd, b"\x1b[6~\x1b[A\x1b\x1b[5~q")
+            self.assertEqual(git_walk.read_key(read_fd), "\x1b[6~")
+            self.assertEqual(git_walk.read_key(read_fd), "\x1b[A")
+            self.assertEqual(git_walk.read_key(read_fd), "\x1b\x1b[5~")
+            self.assertEqual(git_walk.read_key(read_fd), "q")
+        finally:
+            os.close(read_fd)
+            os.close(write_fd)
+
+        self.assertEqual(git_walk.next_scroll(0, "j", 50, 10), 1)
+        self.assertEqual(git_walk.next_scroll(0, "\x1b[A", 50, 10), 0)
+        self.assertEqual(git_walk.next_scroll(5, "\x1b[6~", 50, 10), 15)
+        self.assertEqual(git_walk.next_scroll(15, "\x1b[5~", 50, 10), 5)
+        self.assertEqual(git_walk.next_scroll(15, "G", 50, 10), 40)
+        self.assertEqual(git_walk.next_scroll(40, "g", 50, 10), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

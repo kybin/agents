@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import select
 import shutil
 import subprocess
 import sys
@@ -91,6 +92,69 @@ def render_frame(header, lines, scroll, width, height):
     return f"\x1b[H\x1b[?7l{body}\x1b[?7h"
 
 
+# Read a single key press or ANSI escape sequence from raw terminal fd.
+def read_key(fd):
+    first = os.read(fd, 1)
+    if not first:
+        return ""
+    if first != b"\x1b":
+        return first.decode("latin1")
+    buf = bytearray(first)
+    ready, _, _ = select.select([fd], [], [], 0.03)
+    if not ready:
+        return "\x1b"
+    nxt = os.read(fd, 1)
+    if not nxt:
+        return "\x1b"
+    buf.extend(nxt)
+    if nxt == b"\x1b":
+        ready, _, _ = select.select([fd], [], [], 0.03)
+        if not ready:
+            return buf.decode("latin1")
+        nxt = os.read(fd, 1)
+        if not nxt:
+            return buf.decode("latin1")
+        buf.extend(nxt)
+    if nxt == b"O":
+        ready, _, _ = select.select([fd], [], [], 0.03)
+        if ready:
+            buf.extend(os.read(fd, 1))
+        return buf.decode("latin1")
+    if nxt != b"[":
+        return buf.decode("latin1")
+    while True:
+        ready, _, _ = select.select([fd], [], [], 0.03)
+        if not ready:
+            break
+        ch = os.read(fd, 1)
+        if not ch:
+            break
+        buf.extend(ch)
+        if 0x40 <= ch[0] <= 0x7E:
+            break
+    return buf.decode("latin1")
+
+
+# Compute the next clamped vertical scroll offset for a navigation key.
+def next_scroll(scroll, key, total_lines, body_rows):
+    page = max(1, body_rows)
+    max_scroll = max(0, total_lines - page)
+    clamped = min(max(0, scroll), max_scroll)
+    if key in ("\x1b[B", "\x1bOB", "j", "\r", "\n"):
+        return min(max_scroll, clamped + 1)
+    if key in ("\x1b[A", "\x1bOA", "k"):
+        return max(0, clamped - 1)
+    if key in ("\x1b[6~", " "):
+        return min(max_scroll, clamped + page)
+    if key in ("\x1b[5~", "b"):
+        return max(0, clamped - page)
+    if key in ("\x1b[H", "\x1bOH", "\x1b[1~", "\x1b[7~", "g"):
+        return 0
+    if key in ("\x1b[F", "\x1bOF", "\x1b[4~", "\x1b[8~", "G"):
+        return max_scroll
+    return clamped
+
+
 # Display commits interactively in the terminal alternate screen.
 def run_viewer(commits):
     rendered = format_commit(commits[0], 0, len(commits), color=True)
@@ -98,6 +162,7 @@ def run_viewer(commits):
         return 1
     header, diff = rendered
     lines = diff.splitlines()
+    scroll = 0
     fd = sys.stdin.fileno()
     old_attrs = termios.tcgetattr(fd)
     sys.stdout.write("\x1b[?1049h\x1b[?25l")
@@ -108,12 +173,15 @@ def run_viewer(commits):
             size = shutil.get_terminal_size((80, 24))
             width = size.columns or 80
             height = size.lines or 24
-            frame = render_frame(header, lines, 0, width, height)
+            body_rows = max(1, height - 1)
+            scroll = min(scroll, max(0, len(lines) - body_rows))
+            frame = render_frame(header, lines, scroll, width, height)
             sys.stdout.write(frame)
             sys.stdout.flush()
-            ch = os.read(fd, 1)
-            if not ch or ch in (b"q", b"\x03"):
+            key = read_key(fd)
+            if not key or key in ("q", "\x03"):
                 return 0
+            scroll = next_scroll(scroll, key, len(lines), body_rows)
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_attrs)
         sys.stdout.write("\x1b[?7h\x1b[?25h\x1b[?1049l")

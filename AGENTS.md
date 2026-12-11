@@ -44,7 +44,8 @@
 - Prefer `git-pr-push` for branch push workflows and `git-sync-main` for
   syncing or rebasing onto `main`. Always switch back to `main` after pushing a
   branch.
-- Keep commits small, typically around 10 to 30 lines per commit.
+- Keep commits small, typically around 10 to 30 lines per commit, except when
+  moving or extracting existing code as a single unit keeps the move clear.
 - After editing files in a git repository (other than `TODO*.md`), commit the
   changes right away so the user can inspect them with `git show`.
 - When asked to make a group of changes, split them into multiple focused
@@ -165,6 +166,10 @@
 - When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
   create a new `TODO-{name}.md` file and reference it in the right place.
 - A TODO that does not reference another TODO is a leaf TODO.
+- Make each leaf TODO a complete, working change that does not leave unfinished
+  files or broken wiring. When moving or extracting existing code, keep the
+  move, caller updates, and old code removal in one leaf TODO instead of
+  splitting them across separate steps.
 - Once asked to proceed, work from leaf TODOs first, handling only one leaf
   TODO line per turn and stopping. Follow references down to the next leaf
   TODO. Complete it and delete its line, or explain an alternative or why it is

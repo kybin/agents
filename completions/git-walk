@@ -1,0 +1,35 @@
+# Bash completion for git-walk.
+
+_git_walk_refs() {
+    git for-each-ref \
+        --format='%(refname:strip=2)' \
+        refs/heads refs/remotes refs/tags 2>/dev/null || true
+}
+
+# Complete branch refs and --base options for git-walk.
+_git_walk() {
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    local prev="${COMP_WORDS[COMP_CWORD - 1]}"
+    if [[ "$cur" == "=" ]]; then
+        if [[ "$prev" == "--base" ]]; then
+            cur=""
+        fi
+    elif [[ "$prev" == "=" ]]; then
+        if (( COMP_CWORD >= 2 )); then
+            prev="${COMP_WORDS[COMP_CWORD - 2]}"
+        fi
+    fi
+
+    compopt +o nospace 2>/dev/null || true
+    if [[ "$prev" == "--base" ]]; then
+        COMPREPLY=($(compgen -W "$(_git_walk_refs)" -- "$cur" || true))
+        return
+    fi
+    if [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "--base" -- "$cur" || true))
+        return
+    fi
+    COMPREPLY=($(compgen -W "$(_git_walk_refs)" -- "$cur" || true))
+}
+
+complete -F _git_walk git-walk

@@ -42,6 +42,22 @@ def list_commits(base, branch, cwd=None):
     return out.splitlines()
 
 
+# Return the commit status header and patch text for a commit at 0-based index.
+def format_commit(commit, index, total, color=False, cwd=None):
+    summary = git_output(["show", "-s", "--format=%h %s", commit], cwd=cwd)
+    if summary is None:
+        return None
+    color_flag = "--color=always" if color else "--color=never"
+    diff = git_output(
+        ["show", color_flag, "--format=", "--root", commit],
+        cwd=cwd,
+    )
+    if diff is None:
+        return None
+    header = f"[{index + 1}/{total}] {summary.strip()}"
+    return header, diff
+
+
 def main(argv):
     args = parse_args(argv)
     commits = list_commits(args.base, args.branch)
@@ -50,7 +66,18 @@ def main(argv):
     if not commits:
         print(f"no commits after {args.base} on {args.branch}")
         return 0
-    print(commits[0])
+    rendered = format_commit(
+        commits[0],
+        0,
+        len(commits),
+        color=sys.stdout.isatty(),
+    )
+    if rendered is None:
+        return 1
+    header, diff = rendered
+    print(header)
+    if diff:
+        sys.stdout.write(diff)
     return 0
 
 

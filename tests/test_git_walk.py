@@ -77,6 +77,45 @@ class GitWalkTests(unittest.TestCase):
             [],
         )
 
+    def test_format_commit_and_cli_first_diff(self):
+        commit_file(self.repo, "a.txt", "base\n", "base commit")
+        run_git(self.repo, "checkout", "-b", "feat")
+        first = commit_file(self.repo, "a.txt", "one\n", "first feat")
+        commit_file(self.repo, "a.txt", "two\n", "second feat")
+
+        header, diff = git_walk.format_commit(
+            first,
+            0,
+            2,
+            color=False,
+            cwd=self.repo,
+        )
+        self.assertTrue(header.startswith("[1/2] "))
+        self.assertTrue(header.endswith(" first feat"))
+        self.assertIn("-base\n+one\n", diff)
+        self.assertNotIn("+two\n", diff)
+
+        cli = subprocess.run(
+            [SCRIPT_PATH, "feat"],
+            cwd=self.repo,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        )
+        self.assertTrue(cli.stdout.splitlines()[0].endswith(" first feat"))
+        self.assertIn("-base\n+one\n", cli.stdout)
+
+        empty = subprocess.run(
+            [SCRIPT_PATH, "main"],
+            cwd=self.repo,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        )
+        self.assertEqual(empty.stdout, "no commits after main on main\n")
+
 
 if __name__ == "__main__":
     unittest.main()

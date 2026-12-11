@@ -90,6 +90,8 @@
 - Do not mention routine syntax check results unless a check fails.
 - When explaining changes, share only the key points instead of listing every
   detail.
+- When the context of the user's message is unclear, ask what they mean right
+  away instead of searching around blindly.
 
 ## Coding Style
 - Do not add unused fields, functions, or code ahead of time. Only add what is

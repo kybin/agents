@@ -41,9 +41,10 @@
 - Run `git` commands that require write access (such as `git add`,
   `git commit`, `git init`, `git push`) directly outside the sandbox instead
   of trying inside the sandbox first.
-- Prefer `git-pr-push` for branch push workflows and `git-sync-main` for
-  syncing or rebasing onto `main`. Always switch back to `main` after pushing a
-  branch.
+- Prefer `git-pr-push` when creating and pushing a new branch in one step, and
+  `git-sync-main` for syncing or rebasing onto `main`.
+- Always switch back to `main` right after pushing a branch, including when
+  asked to push an existing branch after finishing work on it.
 - Keep commits small, typically around 10 to 30 lines per commit, except when
   moving or extracting existing code as a single unit keeps the move clear.
 - After editing files in a git repository (other than `TODO*.md`), commit the

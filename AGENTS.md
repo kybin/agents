@@ -147,13 +147,15 @@
 - When planning or mapping out tasks in a repository, propose adding
   `TODO*.md` to `.gitignore` if it is not already there. Once approved, only
   update `.gitignore` and stop.
-- Use `TODO.md` in the repository root as the entry point. Start each TODO file
-  with a `#` heading and write one line for the key point of each item.
-- Break larger tasks down by having a TODO reference one child file at the end
-  of the line as ``(`TODO-{name}.md`)``. Every `TODO-{name}.md` file must trace
-  back up to `TODO.md`.
-- When new TODOs come up, insert them in the right place in `TODO.md` or a
-  child `TODO-{name}.md` file.
+- Use `TODO.md` in the repository root as the entry point. Do not write TODOs
+  directly in `TODO.md`; always write detailed TODOs in separate
+  `TODO-{name}.md` files and only reference them from `TODO.md`.
+- Start each TODO file with a `#` heading and write one line for the key point
+  of each item. Reference one child file at the end of a line as
+  ``(`TODO-{name}.md`)``, and break larger tasks down further in the same way.
+  Every `TODO-{name}.md` file must trace back up to `TODO.md`.
+- When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
+  create a new `TODO-{name}.md` file and reference it in the right place.
 - A TODO that does not reference another TODO is a leaf TODO.
 - Reference `TODO.md` in the plan artifact.
 - Work from leaf TODOs first, handling only one leaf TODO line per turn and

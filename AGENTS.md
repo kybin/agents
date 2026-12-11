@@ -170,14 +170,14 @@
   files or broken wiring. When moving or extracting existing code, keep the
   move, caller updates, and old code removal in one leaf TODO instead of
   splitting them across separate steps.
-- Once asked to proceed, work from leaf TODOs first, handling only one leaf
-  TODO line per turn and stopping. Follow references down to the next leaf
-  TODO. Complete it and delete its line, or explain an alternative or why it is
-  not needed. Whenever a TODO file becomes empty, remove it and delete its line
-  in the parent TODO before stopping.
+- Once asked to proceed, treat one direct TODO in `TODO.md` as a single unit of
+  work and complete all of its leaf TODOs in one turn before stopping. Follow
+  references down to each leaf TODO in order, complete it, and delete its line
+  (or stop to explain an alternative or why it is not needed). Whenever a TODO
+  file becomes empty, remove it and delete its line in the parent TODO.
 - When there is no prior context and the user gives a short prompt to continue
   (such as "next", "let's go", or "proceed"), run `todo` to find the next task
-  and work on the first leaf TODO.
+  and work on the first direct TODO in `TODO.md`.
 
 ## Orchestration
 - The orchestrator reviews workers' output and has them fix any issues found.

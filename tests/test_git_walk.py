@@ -1,6 +1,8 @@
 import importlib.machinery
 import importlib.util
 import os
+import pty
+import select
 import subprocess
 import tempfile
 import unittest
@@ -115,6 +117,65 @@ class GitWalkTests(unittest.TestCase):
             check=True,
         )
         self.assertEqual(empty.stdout, "no commits after main on main\n")
+
+    def test_fit_width_and_render_frame(self):
+        self.assertEqual(git_walk.fit_width("abc", 5), "abc  ")
+        self.assertEqual(git_walk.fit_width("가나다", 5), "가나 ")
+
+        frame = git_walk.render_frame(
+            "[1/2] abc first",
+            ["\t+added", "-removed", "extra"],
+            0,
+            20,
+            4,
+        )
+        rows = frame.split("\r\n")
+        self.assertEqual(len(rows), 4)
+        self.assertIn("\x1b[7m[1/2] abc first     \x1b[0m", rows[0])
+        self.assertEqual(rows[1], "        +added\x1b[0m\x1b[K")
+        self.assertEqual(rows[2], "-removed\x1b[0m\x1b[K")
+        self.assertTrue(rows[3].startswith("extra\x1b[0m\x1b[K"))
+
+    def test_interactive_viewer_quits_on_q(self):
+        commit_file(self.repo, "a.txt", "base\n", "base commit")
+        run_git(self.repo, "checkout", "-b", "feat")
+        commit_file(self.repo, "a.txt", "one\n", "first feat")
+
+        master_fd, slave_fd = pty.openpty()
+        try:
+            proc = subprocess.Popen(
+                [SCRIPT_PATH, "feat"],
+                cwd=self.repo,
+                stdin=slave_fd,
+                stdout=slave_fd,
+                stderr=slave_fd,
+            )
+            os.close(slave_fd)
+            slave_fd = None
+            output = b""
+            sent_quit = False
+            while True:
+                ready, _, _ = select.select([master_fd], [], [], 5.0)
+                self.assertTrue(ready, "timed out reading from viewer pty")
+                try:
+                    chunk = os.read(master_fd, 4096)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                output += chunk
+                if not sent_quit and b"[1/1]" in output:
+                    os.write(master_fd, b"q")
+                    sent_quit = True
+            self.assertEqual(proc.wait(timeout=5), 0)
+            text = output.decode("utf-8", errors="replace")
+            self.assertIn("\x1b[?1049h", text)
+            self.assertIn("[1/1]", text)
+            self.assertIn("\x1b[?1049l", text)
+        finally:
+            if slave_fd is not None:
+                os.close(slave_fd)
+            os.close(master_fd)
 
 
 if __name__ == "__main__":

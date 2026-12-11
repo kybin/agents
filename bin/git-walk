@@ -2,8 +2,13 @@
 """Browse branch commit diffs starting from the fork point."""
 
 import argparse
+import os
+import shutil
 import subprocess
 import sys
+import termios
+import tty
+import unicodedata
 
 
 def parse_args(argv):
@@ -58,6 +63,63 @@ def format_commit(commit, index, total, color=False, cwd=None):
     return header, diff
 
 
+# Pad or truncate plain text to exact terminal display columns.
+def fit_width(text, width):
+    cols = 0
+    out = []
+    for ch in text:
+        w = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+        if cols + w > width:
+            break
+        out.append(ch)
+        cols += w
+    if cols < width:
+        out.append(" " * (width - cols))
+    return "".join(out)
+
+
+# Build one full terminal screen frame for the status header and visible diff lines.
+def render_frame(header, lines, scroll, width, height):
+    body_rows = max(0, height - 1)
+    rows = [f"\x1b[7m{fit_width(header, width)}\x1b[0m"]
+    visible = lines[scroll : scroll + body_rows]
+    for line in visible:
+        rows.append(f"{line.expandtabs(8)}\x1b[0m\x1b[K")
+    for _ in range(body_rows - len(visible)):
+        rows.append("\x1b[K")
+    body = "\r\n".join(rows)
+    return f"\x1b[H\x1b[?7l{body}\x1b[?7h"
+
+
+# Display commits interactively in the terminal alternate screen.
+def run_viewer(commits):
+    rendered = format_commit(commits[0], 0, len(commits), color=True)
+    if rendered is None:
+        return 1
+    header, diff = rendered
+    lines = diff.splitlines()
+    fd = sys.stdin.fileno()
+    old_attrs = termios.tcgetattr(fd)
+    sys.stdout.write("\x1b[?1049h\x1b[?25l")
+    sys.stdout.flush()
+    try:
+        tty.setraw(fd, termios.TCSADRAIN)
+        while True:
+            size = shutil.get_terminal_size((80, 24))
+            width = size.columns or 80
+            height = size.lines or 24
+            frame = render_frame(header, lines, 0, width, height)
+            sys.stdout.write(frame)
+            sys.stdout.flush()
+            ch = os.read(fd, 1)
+            if not ch or ch in (b"q", b"\x03"):
+                return 0
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old_attrs)
+        sys.stdout.write("\x1b[?7h\x1b[?25h\x1b[?1049l")
+        sys.stdout.flush()
+
+
 def main(argv):
     args = parse_args(argv)
     commits = list_commits(args.base, args.branch)
@@ -66,11 +128,13 @@ def main(argv):
     if not commits:
         print(f"no commits after {args.base} on {args.branch}")
         return 0
+    if sys.stdin.isatty() and sys.stdout.isatty():
+        return run_viewer(commits)
     rendered = format_commit(
         commits[0],
         0,
         len(commits),
-        color=sys.stdout.isatty(),
+        color=False,
     )
     if rendered is None:
         return 1

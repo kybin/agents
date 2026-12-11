@@ -5,6 +5,7 @@ import unittest
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPLETION_PATH = os.path.join(ROOT_DIR, "completions", "git-walk")
+INSTALL_PATH = os.path.join(ROOT_DIR, "install.sh")
 
 
 def run_git(cwd, *args):
@@ -82,6 +83,32 @@ class GitWalkCompletionTests(unittest.TestCase):
             run_completion(self.repo, ["git-walk", "--base", "=", "v"]),
             ["v1.0"],
         )
+
+    def test_install_completions(self):
+        with tempfile.TemporaryDirectory() as home_dir:
+            env = dict(os.environ, HOME=home_dir)
+            subprocess.run(
+                [INSTALL_PATH],
+                cwd=ROOT_DIR,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+                check=True,
+            )
+            installed = os.path.join(
+                home_dir,
+                ".local",
+                "share",
+                "bash-completion",
+                "completions",
+                "git-walk",
+            )
+            self.assertTrue(os.path.isfile(installed))
+            with open(COMPLETION_PATH, encoding="utf-8") as src_file:
+                expected = src_file.read()
+            with open(installed, encoding="utf-8") as dest_file:
+                self.assertEqual(dest_file.read(), expected)
 
 
 if __name__ == "__main__":

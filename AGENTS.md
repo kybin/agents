@@ -152,7 +152,7 @@
   `TODO.md` in the plan artifact.
 - Before creating TODO files in a repository, propose adding `TODO*.md` to
   `.gitignore` if it is not already there. Once approved, only update
-  `.gitignore` and stop.
+  `.gitignore`, commit it, and stop.
 - Use `TODO.md` in the repository root as the entry point. Do not write TODOs
   directly in `TODO.md`; always write detailed TODOs in separate
   `TODO-{name}.md` files and only reference them from `TODO.md`.

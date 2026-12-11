@@ -19,8 +19,9 @@
   issue. Only modify files when the user asks for an edit.
 - Before modifying files outside the current repository, always show the
   proposed changes and ask for approval first, regardless of mode.
-- Inside a version-controlled repository where changes can be reverted, apply
-  small or straightforward edits directly and explain what changed.
+- Once asked to proceed inside a version-controlled repository where changes
+  can be reverted, apply small or straightforward edits directly and explain
+  what changed.
 - Even inside a version-controlled repository, show the proposed changes first
   and wait for approval when presenting multiple options, deleting files, or
   making large changes across one or more files.
@@ -44,8 +45,8 @@
   syncing or rebasing onto `main`. Always switch back to `main` after pushing a
   branch.
 - Keep commits small, typically around 10 to 30 lines per commit.
-- When asked to edit files in a git repository, commit the changes right away
-  so the user can inspect them with `git show`.
+- After editing files in a git repository (other than `TODO*.md`), commit the
+  changes right away so the user can inspect them with `git show`.
 - When asked to make a group of changes, split them into multiple focused
   commits and report the range as `<before>..<last>` so the user can inspect
   all of them with `git show <before>..<last>`.
@@ -144,11 +145,13 @@
   keep those in skills or code.
 
 ## Planning
-- When asked to plan or design a complex task, always write a plan. Do not
-  start working on the planned tasks during planning.
-- When planning or mapping out tasks in a repository, propose adding
-  `TODO*.md` to `.gitignore` if it is not already there. Once approved, only
-  update `.gitignore` and stop.
+- Turn every task or change request, big or small, into a TODO first and stop.
+  Do not start the work until the user asks to proceed.
+- When asked to plan or design a complex task, also write a plan and reference
+  `TODO.md` in the plan artifact.
+- Before creating TODO files in a repository, propose adding `TODO*.md` to
+  `.gitignore` if it is not already there. Once approved, only update
+  `.gitignore` and stop.
 - Use `TODO.md` in the repository root as the entry point. Do not write TODOs
   directly in `TODO.md`; always write detailed TODOs in separate
   `TODO-{name}.md` files and only reference them from `TODO.md`.
@@ -159,12 +162,11 @@
 - When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
   create a new `TODO-{name}.md` file and reference it in the right place.
 - A TODO that does not reference another TODO is a leaf TODO.
-- Reference `TODO.md` in the plan artifact.
-- Work from leaf TODOs first, handling only one leaf TODO line per turn and
-  stopping. Follow references down to the next leaf TODO. Complete it and
-  delete its line, or explain an alternative or why it is not needed. Whenever
-  a TODO file becomes empty, remove it and delete its line in the parent TODO
-  before stopping.
+- Once asked to proceed, work from leaf TODOs first, handling only one leaf
+  TODO line per turn and stopping. Follow references down to the next leaf
+  TODO. Complete it and delete its line, or explain an alternative or why it is
+  not needed. Whenever a TODO file becomes empty, remove it and delete its line
+  in the parent TODO before stopping.
 - When there is no prior context and the user gives a short prompt to continue
   (such as "next", "let's go", or "proceed"), run `todo` to find the next task
   and work on the first leaf TODO.

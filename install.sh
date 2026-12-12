@@ -8,12 +8,16 @@ src_dir="$script_dir/bin"
 dest_dir="${HOME}/.local/bin"
 completion_src_dir="$script_dir/completions"
 completion_dest_dir="${HOME}/.local/share/bash-completion/completions"
+rules="$script_dir/global/AGENTS.md"
+claude_dir="${HOME}/.claude"
 gemini_dir="${HOME}/.gemini"
 
-mkdir -p "$gemini_dir" "$dest_dir" "$completion_dest_dir"
+mkdir -p "$claude_dir" "$gemini_dir" "$dest_dir" "$completion_dest_dir"
 
-ln -sfn "$script_dir/AGENTS.md" "$gemini_dir/GEMINI.md"
-echo "linked: $gemini_dir/GEMINI.md -> $script_dir/AGENTS.md"
+for link in "$claude_dir/CLAUDE.md" "$gemini_dir/GEMINI.md"; do
+    ln -sfn "$rules" "$link"
+    echo "linked: $link -> $rules"
+done
 
 for src in "$src_dir"/*; do
     [[ -f "$src" ]] || continue

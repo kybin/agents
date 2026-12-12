@@ -142,7 +142,7 @@
 
 ## Memory
 - When the user asks to remember a rule without naming a target, save it in
-  `~/agents/AGENTS.md`.
+  `~/agents/global/AGENTS.md`.
 
 ## Design Docs
 - Write `DESIGN.md` around abstract domain rules, invariants, and design

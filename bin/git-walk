@@ -192,7 +192,7 @@ def next_scroll(scroll, key, total_lines, body_rows):
         return min(max_scroll, clamped + 1)
     if key in ("\x1b[A", "\x1bOA", "k"):
         return max(0, clamped - 1)
-    if key in ("\x1b[6~", " "):
+    if key in ("\x1b[6~", " ", "f"):
         return min(max_scroll, clamped + page)
     # Shift+Space arrives as kitty or xterm modified key sequences.
     if key in ("\x1b[5~", "b", "\x1b[32;2u", "\x1b[27;2;32~"):

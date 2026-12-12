@@ -276,6 +276,7 @@ class GitWalkTests(unittest.TestCase):
         self.assertEqual(git_walk.next_scroll(0, "j", 50, 10), 1)
         self.assertEqual(git_walk.next_scroll(0, "\x1b[A", 50, 10), 0)
         self.assertEqual(git_walk.next_scroll(5, "\x1b[6~", 50, 10), 15)
+        self.assertEqual(git_walk.next_scroll(5, "f", 50, 10), 15)
         self.assertEqual(git_walk.next_scroll(15, "\x1b[5~", 50, 10), 5)
         self.assertEqual(git_walk.next_scroll(15, "\x1b[32;2u", 50, 10), 5)
         self.assertEqual(git_walk.next_scroll(15, "\x1b[27;2;32~", 50, 10), 5)

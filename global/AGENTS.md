@@ -58,6 +58,8 @@
 - If recent commits have not been pushed yet and the user asks for a fix or
   rework related to them, amend or rebase those unpushed commits to keep the
   history clean instead of stacking fixup commits on top.
+- When asked to clean up commits, reduce them to fewer, larger commits instead
+  of splitting them further.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.
@@ -108,6 +110,10 @@
   statements instead of combining them to save lines.
 - Prefer simple, readable code over optimizations that add complexity;
   measure first before optimizing for performance.
+- For performance work, profile first, make one small change at a time, and
+  measure after each step. Stop adding changes once the gain becomes small.
+- Check the query plan of slow database queries before cutting the number of
+  queries.
 - Add a brief doc comment above each non-trivial function (skipping tests and
   self-explanatory helpers), starting each sentence on a new line.
 - In long functions, use brief single-line comments to separate logical steps.

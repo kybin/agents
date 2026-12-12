@@ -81,6 +81,7 @@
   single command call when possible.
 
 ## Response Style
+- Always ask and answer the user in Korean.
 - Do not add trailing follow-up questions at the end of responses, including
   asking whether to apply shown drafts or changes. Stop cleanly and let the
   user say when to proceed.

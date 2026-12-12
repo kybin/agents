@@ -171,7 +171,8 @@ def next_scroll(scroll, key, total_lines, body_rows):
         return max(0, clamped - 1)
     if key in ("\x1b[6~", " "):
         return min(max_scroll, clamped + page)
-    if key in ("\x1b[5~", "b"):
+    # Shift+Space arrives as kitty or xterm modified key sequences.
+    if key in ("\x1b[5~", "b", "\x1b[32;2u", "\x1b[27;2;32~"):
         return max(0, clamped - page)
     if key in ("\x1b[H", "\x1bOH", "\x1b[1~", "\x1b[7~", "g"):
         return 0
@@ -212,10 +213,11 @@ def run_viewer(commits):
     lines, titles, starts = document
     scroll = 0
 
-    # Enter alternate screen and raw terminal input mode.
+    # Enter alternate screen, raw input mode, and the kitty keyboard protocol
+    # so terminals can report Shift+Space apart from Space.
     fd = sys.stdin.fileno()
     old_attrs = termios.tcgetattr(fd)
-    sys.stdout.write("\x1b[?1049h\x1b[?25l")
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[>1u")
     sys.stdout.flush()
     try:
         tty.setraw(fd, termios.TCSADRAIN)
@@ -234,13 +236,14 @@ def run_viewer(commits):
             sys.stdout.write(frame)
             sys.stdout.flush()
             key = read_key(fd)
-            if not key or key in ("q", "\x03"):
+            # Ctrl+C arrives as a CSI u sequence under the kitty protocol.
+            if not key or key in ("q", "\x03", "\x1b[99;5u"):
                 return 0
             scroll = next_commit_scroll(scroll, key, starts)
             scroll = next_scroll(scroll, key, total, body_rows)
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_attrs)
-        sys.stdout.write("\x1b[?7h\x1b[?25h\x1b[?1049l")
+        sys.stdout.write("\x1b[<u\x1b[?7h\x1b[?25h\x1b[?1049l")
         sys.stdout.flush()
 
 

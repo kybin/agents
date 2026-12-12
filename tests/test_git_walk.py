@@ -251,6 +251,8 @@ class GitWalkTests(unittest.TestCase):
             self.assertEqual(proc.wait(timeout=5), 0)
             text = output.decode("utf-8", errors="replace")
             self.assertIn("\x1b[?1049h", text)
+            self.assertIn("\x1b[>1u", text)
+            self.assertIn("\x1b[<u", text)
             self.assertEqual(text.count("first feat"), 1)
             self.assertIn("\x1b[?1049l", text)
         finally:
@@ -261,10 +263,11 @@ class GitWalkTests(unittest.TestCase):
     def test_read_key_and_next_scroll(self):
         read_fd, write_fd = os.pipe()
         try:
-            os.write(write_fd, b"\x1b[6~\x1b[A\x1b\x1b[5~q")
+            os.write(write_fd, b"\x1b[6~\x1b[A\x1b\x1b[5~\x1b[32;2uq")
             self.assertEqual(git_walk.read_key(read_fd), "\x1b[6~")
             self.assertEqual(git_walk.read_key(read_fd), "\x1b[A")
             self.assertEqual(git_walk.read_key(read_fd), "\x1b\x1b[5~")
+            self.assertEqual(git_walk.read_key(read_fd), "\x1b[32;2u")
             self.assertEqual(git_walk.read_key(read_fd), "q")
         finally:
             os.close(read_fd)
@@ -274,6 +277,8 @@ class GitWalkTests(unittest.TestCase):
         self.assertEqual(git_walk.next_scroll(0, "\x1b[A", 50, 10), 0)
         self.assertEqual(git_walk.next_scroll(5, "\x1b[6~", 50, 10), 15)
         self.assertEqual(git_walk.next_scroll(15, "\x1b[5~", 50, 10), 5)
+        self.assertEqual(git_walk.next_scroll(15, "\x1b[32;2u", 50, 10), 5)
+        self.assertEqual(git_walk.next_scroll(15, "\x1b[27;2;32~", 50, 10), 5)
         self.assertEqual(git_walk.next_scroll(15, "G", 50, 10), 40)
         self.assertEqual(git_walk.next_scroll(40, "g", 50, 10), 0)
 

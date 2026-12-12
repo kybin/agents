@@ -179,6 +179,8 @@
 - When there is no prior context and the user gives a short prompt to continue
   (such as "next", "let's go", or "proceed"), run `todo` to find the next task
   and work on the first direct TODO in `TODO.md`.
+- When the user asks about their tasks or says `todo`, run `todo` in that
+  folder and print its output.
 
 ## Orchestration
 - The orchestrator reviews workers' output and has them fix any issues found.

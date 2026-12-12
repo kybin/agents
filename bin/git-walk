@@ -73,6 +73,33 @@ def format_commit(commit, index, total, color=False, cwd=None):
     return header, diff
 
 
+# Join all commits into one line list with a blank line around each title.
+# Return the lines, the titles, and the line index where each title starts.
+def build_document(commits, color=False, cwd=None):
+    lines = []
+    titles = []
+    starts = []
+    for index, commit in enumerate(commits):
+        rendered = format_commit(
+            commit,
+            index,
+            len(commits),
+            color=color,
+            cwd=cwd,
+        )
+        if rendered is None:
+            return None
+        header, diff = rendered
+        if index > 0:
+            lines.append("")
+        titles.append(header)
+        starts.append(len(lines))
+        lines.append(header)
+        lines.append("")
+        lines.extend(diff.splitlines())
+    return lines, titles, starts
+
+
 # Build one full terminal screen frame for the status header and visible diff lines.
 def render_frame(header, lines, scroll, height):
     body_rows = max(0, height - 1)
@@ -226,18 +253,12 @@ def main(argv):
         return 0
     if sys.stdin.isatty() and sys.stdout.isatty():
         return run_viewer(commits)
-    rendered = format_commit(
-        commits[0],
-        0,
-        len(commits),
-        color=False,
-    )
-    if rendered is None:
+    document = build_document(commits)
+    if document is None:
         return 1
-    header, diff = rendered
-    print(header)
-    if diff:
-        sys.stdout.write(diff)
+    lines, _, _ = document
+    for line in lines:
+        print(line)
     return 0
 
 

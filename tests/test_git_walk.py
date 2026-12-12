@@ -168,6 +168,7 @@ class GitWalkTests(unittest.TestCase):
         )
         self.assertTrue(cli.stdout.splitlines()[0].endswith(" first feat"))
         self.assertIn("-base\n+one\n", cli.stdout)
+        self.assertIn("-one\n+two\n", cli.stdout)
 
         empty = subprocess.run(
             [SCRIPT_PATH, "main"],
@@ -178,6 +179,28 @@ class GitWalkTests(unittest.TestCase):
             check=True,
         )
         self.assertEqual(empty.stdout, "no commits after main on main\n")
+
+    def test_build_document(self):
+        commit_file(self.repo, "a.txt", "base\n", "base commit")
+        run_git(self.repo, "checkout", "-b", "feat")
+        first = commit_file(self.repo, "a.txt", "one\n", "first feat")
+        second = commit_file(self.repo, "a.txt", "two\n", "second feat")
+
+        lines, titles, starts = git_walk.build_document(
+            [first, second],
+            cwd=self.repo,
+        )
+        self.assertEqual(len(titles), 2)
+        self.assertTrue(titles[0].endswith(" first feat"))
+        self.assertTrue(titles[1].endswith(" second feat"))
+        self.assertEqual(starts[0], 0)
+        self.assertEqual(lines[0], titles[0])
+        self.assertEqual(lines[1], "")
+        self.assertEqual(lines[starts[1] - 1], "")
+        self.assertEqual(lines[starts[1]], titles[1])
+        self.assertEqual(lines[starts[1] + 1], "")
+        self.assertIn("+one", lines[: starts[1]])
+        self.assertIn("+two", lines[starts[1] :])
 
     def test_render_frame(self):
         frame = git_walk.render_frame(

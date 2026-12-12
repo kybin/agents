@@ -141,7 +141,7 @@
 
 ## Memory
 - When the user asks to remember a rule without naming a target, save it in
-  `~/agents/AGENTS.md` (linked from `~/.gemini/GEMINI.md`).
+  `~/agents/AGENTS.md`.
 
 ## Design Docs
 - Write `DESIGN.md` around abstract domain rules, invariants, and design

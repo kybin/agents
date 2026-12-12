@@ -160,6 +160,29 @@ def read_key(fd):
     return buf.decode("latin1")
 
 
+# Turn a kitty CSI u key report back into the plain key it stands for.
+# Reports with other modifiers stay as they are.
+def normalize_key(key):
+    if not key.startswith("\x1b[") or not key.endswith("u"):
+        return key
+    parts = key[2:-1].split(";")
+    if not parts[0]:
+        return key
+    code = int(parts[0].split(":")[0])
+    mods = 1
+    if len(parts) > 1 and parts[1]:
+        mods = int(parts[1].split(":")[0])
+    # Ignore the Caps Lock and Num Lock bits.
+    bits = (mods - 1) & ~(64 | 128)
+    if bits == 0:
+        return chr(code)
+    if bits == 1 and chr(code).isalpha():
+        return chr(code).upper()
+    if bits == 4 and code == ord("c"):
+        return "\x03"
+    return key
+
+
 # Compute the next clamped vertical scroll offset for a navigation key.
 def next_scroll(scroll, key, total_lines, body_rows):
     page = max(1, body_rows)
@@ -213,11 +236,11 @@ def run_viewer(commits):
     lines, titles, starts = document
     scroll = 0
 
-    # Enter alternate screen, raw input mode, and the kitty keyboard protocol
-    # so terminals can report Shift+Space apart from Space.
+    # Enter alternate screen, raw input mode, and kitty full key reports so
+    # terminals can report Shift+Space apart from Space.
     fd = sys.stdin.fileno()
     old_attrs = termios.tcgetattr(fd)
-    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[>1u")
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[>9u")
     sys.stdout.flush()
     try:
         tty.setraw(fd, termios.TCSADRAIN)
@@ -235,9 +258,8 @@ def run_viewer(commits):
             frame = render_frame(header, lines, scroll, height)
             sys.stdout.write(frame)
             sys.stdout.flush()
-            key = read_key(fd)
-            # Ctrl+C arrives as a CSI u sequence under the kitty protocol.
-            if not key or key in ("q", "\x03", "\x1b[99;5u"):
+            key = normalize_key(read_key(fd))
+            if not key or key in ("q", "\x03"):
                 return 0
             scroll = next_commit_scroll(scroll, key, starts)
             scroll = next_scroll(scroll, key, total, body_rows)

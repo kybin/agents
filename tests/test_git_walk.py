@@ -251,7 +251,7 @@ class GitWalkTests(unittest.TestCase):
             self.assertEqual(proc.wait(timeout=5), 0)
             text = output.decode("utf-8", errors="replace")
             self.assertIn("\x1b[?1049h", text)
-            self.assertIn("\x1b[>1u", text)
+            self.assertIn("\x1b[>9u", text)
             self.assertIn("\x1b[<u", text)
             self.assertEqual(text.count("first feat"), 1)
             self.assertIn("\x1b[?1049l", text)
@@ -281,6 +281,17 @@ class GitWalkTests(unittest.TestCase):
         self.assertEqual(git_walk.next_scroll(15, "\x1b[27;2;32~", 50, 10), 5)
         self.assertEqual(git_walk.next_scroll(15, "G", 50, 10), 40)
         self.assertEqual(git_walk.next_scroll(40, "g", 50, 10), 0)
+
+    def test_normalize_key(self):
+        self.assertEqual(git_walk.normalize_key("\x1b[113u"), "q")
+        self.assertEqual(git_walk.normalize_key("\x1b[113;65u"), "q")
+        self.assertEqual(git_walk.normalize_key("\x1b[13u"), "\r")
+        self.assertEqual(git_walk.normalize_key("\x1b[27u"), "\x1b")
+        self.assertEqual(git_walk.normalize_key("\x1b[103;2u"), "G")
+        self.assertEqual(git_walk.normalize_key("\x1b[99;5u"), "\x03")
+        self.assertEqual(git_walk.normalize_key("\x1b[32;2u"), "\x1b[32;2u")
+        self.assertEqual(git_walk.normalize_key("\x1b[5;3~"), "\x1b[5;3~")
+        self.assertEqual(git_walk.normalize_key("j"), "j")
 
     def test_commit_jumps_with_alt_pgup_and_pgdown(self):
         jump = git_walk.next_commit_scroll

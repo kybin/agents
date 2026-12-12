@@ -100,11 +100,12 @@ def build_document(commits, color=False, cwd=None):
     return lines, titles, starts
 
 
-# Build one full terminal screen frame for the status header and visible diff lines.
+# Build one full terminal screen frame with a sticky title on the top row.
+# The title covers the line at scroll, so body lines start after it.
 def render_frame(header, lines, scroll, height):
     body_rows = max(0, height - 1)
     rows = [f"{header.expandtabs(8)}\x1b[0m\x1b[K"]
-    visible = lines[scroll : scroll + body_rows]
+    visible = lines[scroll + 1 : scroll + 1 + body_rows]
     for line in visible:
         rows.append(f"{line.expandtabs(8)}\x1b[0m\x1b[K")
     for _ in range(body_rows - len(visible)):
@@ -179,32 +180,36 @@ def next_scroll(scroll, key, total_lines, body_rows):
     return clamped
 
 
-# Compute the next clamped commit index for Alt+PgUp and Alt+PgDown keys.
-def next_commit_index(index, key, total):
-    if total <= 0:
-        return 0
-    if key in ("\x1b[5;3~", "\x1b\x1b[5~"):
-        return max(0, index - 1)
-    if key in ("\x1b[6;3~", "\x1b\x1b[6~"):
-        return min(total - 1, index + 1)
+# Return the index of the commit shown at the given scroll offset.
+def current_commit(starts, scroll):
+    index = 0
+    for i, start in enumerate(starts):
+        if start <= scroll:
+            index = i
     return index
 
 
-def load_view(commits, index):
-    rendered = format_commit(commits[index], index, len(commits), color=True)
-    if rendered is None:
-        return None
-    header, diff = rendered
-    return header, diff.splitlines()
+# Jump to the previous or next commit start for Alt+PgUp and Alt+PgDown keys.
+def next_commit_scroll(scroll, key, starts):
+    if key in ("\x1b[5;3~", "\x1b\x1b[5~"):
+        earlier = [start for start in starts if start < scroll]
+        if earlier:
+            return earlier[-1]
+        return scroll
+    if key in ("\x1b[6;3~", "\x1b\x1b[6~"):
+        later = [start for start in starts if start > scroll]
+        if later:
+            return later[0]
+        return scroll
+    return scroll
 
 
-# Display commits interactively in the terminal alternate screen.
+# Display all commits as one scroll in the terminal alternate screen.
 def run_viewer(commits):
-    index = 0
-    view = load_view(commits, index)
-    if view is None:
+    document = build_document(commits, color=True)
+    if document is None:
         return 1
-    header, lines = view
+    lines, titles, starts = document
     scroll = 0
 
     # Enter alternate screen and raw terminal input mode.
@@ -215,28 +220,24 @@ def run_viewer(commits):
     try:
         tty.setraw(fd, termios.TCSADRAIN)
 
-        # Render the active commit diff and process navigation keys.
+        # Render the visible lines and process navigation keys.
         while True:
             size = shutil.get_terminal_size((80, 24))
             height = size.lines or 24
             body_rows = max(1, height - 1)
-            scroll = min(scroll, max(0, len(lines) - body_rows))
+            # Count lines below the sticky title row, leaving room to scroll
+            # the last commit title to the top.
+            total = max(len(lines) - 1, starts[-1] + body_rows)
+            scroll = min(scroll, max(0, total - body_rows))
+            header = titles[current_commit(starts, scroll)]
             frame = render_frame(header, lines, scroll, height)
             sys.stdout.write(frame)
             sys.stdout.flush()
             key = read_key(fd)
             if not key or key in ("q", "\x03"):
                 return 0
-            new_index = next_commit_index(index, key, len(commits))
-            if new_index != index:
-                view = load_view(commits, new_index)
-                if view is None:
-                    return 1
-                index = new_index
-                header, lines = view
-                scroll = 0
-                continue
-            scroll = next_scroll(scroll, key, len(lines), body_rows)
+            scroll = next_commit_scroll(scroll, key, starts)
+            scroll = next_scroll(scroll, key, total, body_rows)
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_attrs)
         sys.stdout.write("\x1b[?7h\x1b[?25h\x1b[?1049l")

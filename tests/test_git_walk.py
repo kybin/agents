@@ -205,7 +205,7 @@ class GitWalkTests(unittest.TestCase):
     def test_render_frame(self):
         frame = git_walk.render_frame(
             "[1/2] abc first",
-            ["\t+added", "-removed", "extra"],
+            ["[1/2] abc first", "\t+added", "-removed", "extra"],
             0,
             4,
         )
@@ -251,7 +251,7 @@ class GitWalkTests(unittest.TestCase):
             self.assertEqual(proc.wait(timeout=5), 0)
             text = output.decode("utf-8", errors="replace")
             self.assertIn("\x1b[?1049h", text)
-            self.assertIn("[1/1]", text)
+            self.assertEqual(text.count("first feat"), 1)
             self.assertIn("\x1b[?1049l", text)
         finally:
             if slave_fd is not None:
@@ -277,12 +277,19 @@ class GitWalkTests(unittest.TestCase):
         self.assertEqual(git_walk.next_scroll(15, "G", 50, 10), 40)
         self.assertEqual(git_walk.next_scroll(40, "g", 50, 10), 0)
 
-    def test_commit_stepping_with_alt_pgup_and_pgdown(self):
-        self.assertEqual(git_walk.next_commit_index(0, "\x1b[5;3~", 3), 0)
-        self.assertEqual(git_walk.next_commit_index(0, "\x1b[6;3~", 3), 1)
-        self.assertEqual(git_walk.next_commit_index(1, "\x1b\x1b[6~", 3), 2)
-        self.assertEqual(git_walk.next_commit_index(2, "\x1b[6;3~", 3), 2)
-        self.assertEqual(git_walk.next_commit_index(2, "\x1b\x1b[5~", 3), 1)
+    def test_commit_jumps_with_alt_pgup_and_pgdown(self):
+        jump = git_walk.next_commit_scroll
+        starts = [0, 10, 20]
+        self.assertEqual(git_walk.current_commit(starts, 0), 0)
+        self.assertEqual(git_walk.current_commit(starts, 15), 1)
+        self.assertEqual(git_walk.current_commit(starts, 25), 2)
+        self.assertEqual(jump(0, "\x1b[5;3~", starts), 0)
+        self.assertEqual(jump(0, "\x1b[6;3~", starts), 10)
+        self.assertEqual(jump(15, "\x1b\x1b[6~", starts), 20)
+        self.assertEqual(jump(25, "\x1b[6;3~", starts), 25)
+        self.assertEqual(jump(15, "\x1b[5;3~", starts), 10)
+        self.assertEqual(jump(10, "\x1b\x1b[5~", starts), 0)
+        self.assertEqual(jump(15, "j", starts), 15)
 
         commit_file(self.repo, "a.txt", "base\n", "base commit")
         run_git(self.repo, "checkout", "-b", "feat")
@@ -302,6 +309,8 @@ class GitWalkTests(unittest.TestCase):
             slave_fd = None
             output = b""
             stage = 0
+            first_header = b"\x1b[H\x1b[?7l[1/2]"
+            second_header = b"\x1b[H\x1b[?7l[2/2]"
             while True:
                 ready, _, _ = select.select([master_fd], [], [], 5.0)
                 self.assertTrue(ready, "timed out reading from viewer pty")
@@ -312,14 +321,14 @@ class GitWalkTests(unittest.TestCase):
                 if not chunk:
                     break
                 output += chunk
-                if stage == 0 and b"first feat" in output:
+                if stage == 0 and first_header in output:
                     os.write(master_fd, b"\x1b[6;3~")
                     stage = 1
-                elif stage == 1 and b"second feat" in output:
-                    second_pos = output.index(b"second feat")
+                elif stage == 1 and second_header in output:
+                    second_pos = output.index(second_header)
                     os.write(master_fd, b"\x1b[5;3~")
                     stage = 2
-                elif stage == 2 and b"first feat" in output[second_pos:]:
+                elif stage == 2 and first_header in output[second_pos:]:
                     os.write(master_fd, b"q")
                     stage = 3
             self.assertEqual(proc.wait(timeout=5), 0)

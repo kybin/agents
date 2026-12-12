@@ -60,6 +60,8 @@
   history clean instead of stacking fixup commits on top.
 - When asked to clean up commits, reduce them to fewer, larger commits instead
   of splitting them further.
+- Before merging a branch, if its commits are split too finely, squash them
+  into fewer commits grouped by meaning.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.

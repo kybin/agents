@@ -85,6 +85,7 @@
 ## Response Style
 - Always ask and answer the user in Korean, even when tool output or documents
   are in English.
+- Write compaction summaries in Korean.
 - Do not add trailing follow-up questions at the end of responses, including
   asking whether to apply shown drafts or changes. Stop cleanly and let the
   user say when to proceed.

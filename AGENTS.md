@@ -45,6 +45,8 @@
   `git-sync-main` for syncing or rebasing onto `main`.
 - Always switch back to `main` right after pushing a branch, including when
   asked to push an existing branch after finishing work on it.
+- Before starting work, if a previously edited branch still remains, ask the
+  user how to handle it.
 - Keep commits small, typically around 10 to 30 lines per commit, except when
   moving or extracting existing code as a single unit keeps the move clear.
 - After editing files in a git repository (other than `TODO*.md`), commit the

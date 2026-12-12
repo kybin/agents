@@ -119,6 +119,10 @@
   measure first before optimizing for performance.
 - For performance work, profile first, make one small change at a time, and
   measure after each step. Stop adding changes once the gain becomes small.
+- Match checks to the size of a change. For small UI or style fixes, restart
+  the app and let the user check it; use browser automation, before-and-after
+  comparisons, or benchmarks only when the cause is unclear, the user asks, or
+  the work is about performance.
 - Check the query plan of slow database queries before cutting the number of
   queries.
 - Add a brief doc comment above each non-trivial function (skipping tests and

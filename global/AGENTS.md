@@ -192,6 +192,8 @@
   Every `TODO-{name}.md` file must trace back up to `TODO.md`.
 - When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
   create a new `TODO-{name}.md` file and reference it in the right place.
+- Add new TODOs at the end of the list unless the user asks for a different
+  position.
 - A TODO that does not reference another TODO is a leaf TODO.
 - Make each leaf TODO a complete, working change that does not leave unfinished
   files or broken wiring. When moving or extracting existing code, keep the

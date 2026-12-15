@@ -36,6 +36,9 @@
   check its history to see when and why it was added and why it became unused.
   Share that context with the user and record it in the commit message. Do not
   apply this rule to intentional behavior changes.
+- Do not write the real path of a production deployment (such as the live
+  copy of a repository) in repository files. Refer to it by its role, like
+  "the production repository", instead.
 
 ## Git
 - Run `git` commands that require write access (such as `git add`,

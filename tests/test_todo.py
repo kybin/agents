@@ -44,6 +44,31 @@ class TodoTests(unittest.TestCase):
             "- next\n",
         )
 
+    def test_verbose_body(self):
+        self.write(
+            "TODO.md",
+            "# TODO\n\n"
+            "- task\n\n"
+            "  first para\n  more\n\n"
+            "  second para\n\n"
+            "  - child\n"
+            "- other\n",
+        )
+        code, out = self.run_todo()
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "# TODO\n\n- task\n  - child\n- other\n")
+        code, out = self.run_todo("-v")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            out,
+            "# TODO\n\n"
+            "- task\n"
+            "  first para\n  more\n\n"
+            "  second para\n"
+            "  - child\n"
+            "- other\n",
+        )
+
     def test_missing_ref(self):
         self.write("TODO.md", "# TODO\n\n- gone (`TODO-x.md`)\n")
         code, out = self.run_todo()

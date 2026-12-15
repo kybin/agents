@@ -176,8 +176,9 @@
 - `go-check [dir] [--no-build]`: run `go vet`, `go test`, and `go build` in a
   Go module directory. Run directly outside the sandbox.
 - `md-check <file.md>...`: check that Markdown files stay within 80 columns.
-- `todo [file]`: print the remaining TODO hierarchy from `file` (defaults to
-  `TODO.md` in the current directory).
+- `todo [-v] [file]`: print the remaining TODO hierarchy from `file`
+  (defaults to `TODO.md` in the current directory). `-v` also prints the body
+  under each item.
 
 ## Memory
 - When the user asks to remember a rule without naming a target, save it in

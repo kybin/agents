@@ -25,6 +25,36 @@ def parse_args(argv):
     return parser.parse_args(argv)
 
 
+# Split lines into the first heading and bullet items.
+# Each item is (lead, text), with wrapped summary lines joined into text.
+def parse_items(lines):
+    heading = None
+    items = []
+    current = None
+    for raw in lines:
+        line = raw.rstrip()
+        if heading is None and not items and HEADING_RE.match(line):
+            heading = line
+            continue
+        match = ITEM_RE.match(line)
+        if match:
+            lead, text = match.groups()
+            current = [len(lead), text]
+            items.append(current)
+            continue
+        if current is None:
+            continue
+        if not line:
+            current = None
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent < current[0] + 2:
+            current = None
+            continue
+        current[1] += " " + line.strip()
+    return heading, [tuple(item) for item in items]
+
+
 # Print bullet items from path and expand trailing (`TODO-{name}.md`) links.
 def render_file(path, indent, stack, show_heading=False):
     abs_path = os.path.abspath(path)
@@ -32,36 +62,28 @@ def render_file(path, indent, stack, show_heading=False):
     next_stack = stack | {abs_path}
     ok = True
     with open(abs_path, encoding="utf-8") as f:
-        for raw in f:
-            line = raw.rstrip()
-            if show_heading:
-                if HEADING_RE.match(line):
-                    print(line)
-                    print()
-                    show_heading = False
-                    continue
-            match = ITEM_RE.match(line)
-            if not match:
-                continue
-            show_heading = False
-            lead, text = match.groups()
-            item_indent = indent + len(lead)
-            print(f"{' ' * item_indent}- {text}")
-            ref_match = REF_RE.search(text)
-            if not ref_match:
-                continue
-            ref = ref_match.group(1)
-            child_abs = os.path.abspath(os.path.join(base_dir, ref))
-            if child_abs in next_stack:
-                print(f"{' ' * (item_indent + 2)}- [cycle: {ref}]")
-                ok = False
-                continue
-            if not os.path.isfile(child_abs):
-                print(f"{' ' * (item_indent + 2)}- [missing: {ref}]")
-                ok = False
-                continue
-            if not render_file(child_abs, item_indent + 2, next_stack):
-                ok = False
+        heading, items = parse_items(f)
+    if show_heading and heading is not None:
+        print(heading)
+        print()
+    for lead, text in items:
+        item_indent = indent + lead
+        print(f"{' ' * item_indent}- {text}")
+        ref_match = REF_RE.search(text)
+        if not ref_match:
+            continue
+        ref = ref_match.group(1)
+        child_abs = os.path.abspath(os.path.join(base_dir, ref))
+        if child_abs in next_stack:
+            print(f"{' ' * (item_indent + 2)}- [cycle: {ref}]")
+            ok = False
+            continue
+        if not os.path.isfile(child_abs):
+            print(f"{' ' * (item_indent + 2)}- [missing: {ref}]")
+            ok = False
+            continue
+        if not render_file(child_abs, item_indent + 2, next_stack):
+            ok = False
     return ok
 
 

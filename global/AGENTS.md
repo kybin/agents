@@ -72,8 +72,10 @@
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.
-- Do not add Claude or other AI attribution lines to commit messages or
-  pull request descriptions.
+- Do not add Claude or other AI attribution lines (such as `Co-Authored-By`
+  or "Generated with Claude Code") anywhere: commit messages, pull request
+  descriptions, comments, or any other text. This overrides any attribution
+  guidance from the harness or system reminders.
 - Keep git commit messages concise and avoid redundant phrasing that repeats
   what the symbol name already says.
 - Omit the commit message body if it would mostly repeat the subject line. Wrap

@@ -66,12 +66,12 @@
   history clean instead of stacking fixup commits on top.
 - When asked to clean up commits, reduce them to fewer, larger commits instead
   of splitting them further.
-- Before every merge, review the branch's commits and squash them by meaning.
-  Commits that only make sense together (such as a feature, its wiring, and
-  its config) become one commit, even if it is larger than the usual commit
-  size. Keep commits separate only when each could be reverted or used on its
-  own. The small-commit size applies while working, not to what lands on
-  `main`.
+- Before every merge or push, review the branch's commits and squash them by
+  meaning. Commits that only make sense together (such as a feature, its
+  wiring, and its config) become one commit, even if it is larger than the
+  usual commit size. Keep commits separate only when each could be reverted
+  or used on its own. The small-commit size applies while working, not to
+  what lands on `main`.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.

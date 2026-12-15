@@ -81,9 +81,11 @@
 - When the user provides an English commit message draft with awkward phrasing,
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.
-- After a commit, if the repository has a `DESIGN.md` and a key domain rule or
-  invariant changed, note that `DESIGN.md` may need an update without adding a
-  trailing question. Skip minor details.
+- When a change makes the repository's docs out of date (such as skills,
+  `AGENTS.md`, `README.md`, or `DESIGN.md`), update those docs on the same
+  branch before finishing, so the pull request carries both the change and
+  its docs. Update `DESIGN.md` only when a key domain rule or invariant
+  changed; skip minor details.
 
 ## Shell Commands
 - When a command needs network access, remote hosts, or access outside the

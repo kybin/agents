@@ -207,6 +207,8 @@
   key point of each item. Reference one child file at the end of a line as
   ``(`TODO-{name}.md`)``, and break larger tasks down further in the same way.
   Every `TODO-{name}.md` file must trace back up to `TODO.md`.
+- Split TODOs by unit of work, not by file or place. List the files and
+  places a task touches in its body instead.
 - When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
   create a new `TODO-{name}.md` file and reference it in the right place.
 - Add new TODOs at the end of the list unless the user asks for a different

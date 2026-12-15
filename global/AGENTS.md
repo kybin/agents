@@ -186,14 +186,18 @@
 - Each direct TODO in `TODO.md` maps to one git branch. Do all work under it on
   that branch, and split tasks into well-sized direct TODOs so each branch
   stays focused and manageable.
-- Start each TODO file with a `#` heading and write one line for the key point
-  of each item. Reference one child file at the end of a line as
+- Start each TODO file with a `#` heading and write one summary line for the
+  key point of each item. Reference one child file at the end of a line as
   ``(`TODO-{name}.md`)``, and break larger tasks down further in the same way.
   Every `TODO-{name}.md` file must trace back up to `TODO.md`.
 - When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
   create a new `TODO-{name}.md` file and reference it in the right place.
 - Add new TODOs at the end of the list unless the user asks for a different
   position.
+- When a discussion settles specific details of a task, record them as a body
+  under its summary line, like a commit message body, so the work can proceed
+  from the TODO alone. Write the body as an indented plain paragraph after a
+  blank line, not as `-` bullets, so `todo` shows only the summary lines.
 - A TODO that does not reference another TODO is a leaf TODO.
 - Make each leaf TODO a complete, working change that does not leave unfinished
   files or broken wiring. When moving or extracting existing code, keep the

@@ -191,7 +191,8 @@
 
 ## Planning
 - Turn every task or change request, big or small, into a TODO first and stop.
-  Do not start the work until the user asks to proceed.
+  Always wait for the user's reply after showing the TODO, even when the same
+  message asks to proceed. Never write a TODO and start its work in one turn.
 - When asked to plan or design a complex task, also write a plan and reference
   `TODO.md` in the plan artifact.
 - Before creating TODO files in a repository, propose adding `TODO*.md` to
@@ -207,6 +208,7 @@
   key point of each item. Reference one child file at the end of a line as
   ``(`TODO-{name}.md`)``, and break larger tasks down further in the same way.
   Every `TODO-{name}.md` file must trace back up to `TODO.md`.
+- In `TODO.md`, put a blank line between direct TODOs.
 - Split TODOs by unit of work, not by file or place. List the files and
   places a task touches in its body instead.
 - When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
@@ -231,7 +233,8 @@
   (such as "next", "let's go", or "proceed"), run `todo` to find the next task
   and work on the first direct TODO in `TODO.md`.
 - When the user asks about their tasks or says `todo`, run `todo` in that
-  folder and print its output.
+  folder and print its output, with a blank line between direct TODOs of
+  `TODO.md`.
 
 ## Orchestration
 - The orchestrator reviews workers' output and has them fix any issues found.

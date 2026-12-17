@@ -81,8 +81,13 @@
   guidance from the harness or system reminders.
 - Keep git commit messages concise and avoid redundant phrasing that repeats
   what the symbol name already says.
-- Omit the commit message body if it would mostly repeat the subject line. Wrap
-  body lines at 80 characters.
+- Put what the commit does in the subject line, packed as tightly as it
+  reads well. Describe what changed in the body only when the subject cannot
+  hold it all.
+- Use the commit message body for why the change was made, what it is
+  expected to achieve, and what problems came up while making it.
+- Omit the commit message body if it has nothing to add beyond the subject
+  line. Wrap body lines at 80 characters.
 - When the user provides an English commit message draft with awkward phrasing,
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.

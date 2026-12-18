@@ -91,6 +91,9 @@
   expected to achieve, and what problems came up while making it.
 - Omit the commit message body if it has nothing to add beyond the subject
   line. Wrap body lines at 80 characters.
+- In a pull request description, explain the problem and why the change
+  solves it, then how it was tested and what is still unverified. Do not
+  restate what each commit does.
 - When the user provides an English commit message draft with awkward phrasing,
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.

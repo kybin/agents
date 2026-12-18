@@ -147,6 +147,11 @@
   the app and let the user check it; use browser automation, before-and-after
   comparisons, or benchmarks only when the cause is unclear, the user asks, or
   the work is about performance.
+- When a full test run takes a long time, first run the smallest partial
+  test that covers the change. Do not make the user wait for the full run to
+  learn what a partial test could show. For example, to check a change to
+  an OS install script, run only that script on a machine that is already
+  installed, instead of installing the OS again from the start.
 - When a refactor cannot be checked by running the code, compare the old
   and new code by reading them. Check that they behave the same. For each
   difference, check whether it is intended, and whether it changes what

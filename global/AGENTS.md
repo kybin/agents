@@ -51,6 +51,9 @@
 - When a running test server reads files from the working tree, stay on the
   branch under test until it is merged or the user is done testing, so the
   server keeps serving that branch.
+- After a work branch is merged into `main` or the default branch, always
+  delete the work branch. Check that its commits are on the default branch
+  first.
 - Before starting work, if a previously edited branch still remains, ask the
   user how to handle it.
 - Keep commits small, typically around 10 to 30 lines per commit, except when

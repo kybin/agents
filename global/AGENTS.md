@@ -136,6 +136,9 @@
   detail.
 - When the context of the user's message is unclear, ask what they mean right
   away instead of searching around blindly.
+- Do not show options or changes that are not recommended. Leave them out
+  instead of listing them with a note against them.
+- Do not mention things that are only weakly related to the work at hand.
 
 ## Coding Style
 - Do not add unused fields, functions, or code ahead of time. Only add what is

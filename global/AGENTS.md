@@ -87,13 +87,18 @@
 - Put what the commit does in the subject line, packed as tightly as it
   reads well. Describe what changed in the body only when the subject cannot
   hold it all.
-- Use the commit message body for why the change was made, what it is
-  expected to achieve, and what problems came up while making it.
+- Write commit messages and pull request descriptions only with what helps
+  a reader who comes back later. Leave out machine names, test notes, and
+  the story of what was tried.
+- A commit message is read from the code. Use the body for what was wrong
+  and why the change fixes it. If the change does not take the obvious
+  way, write why. Write a problem that explains the code only when it is
+  big or hard to guess.
 - Omit the commit message body if it has nothing to add beyond the subject
   line. Wrap body lines at 80 characters.
-- In a pull request description, explain the problem and why the change
-  solves it, then how it was tested and what is still unverified. Do not
-  restate what each commit does.
+- A pull request description is read from the work. Explain what happened
+  and what is better after the change, and add what the code cannot show.
+  With one commit, keep it close to the commit message.
 - When the user provides an English commit message draft with awkward phrasing,
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.

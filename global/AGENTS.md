@@ -56,6 +56,8 @@
   first.
 - Before starting work, if a previously edited branch still remains, ask the
   user how to handle it.
+- Before starting new work, fetch `origin` and tell the user if the local
+  default branch is behind or ahead of it.
 - Keep commits small, typically around 10 to 30 lines per commit, except when
   moving or extracting existing code as a single unit keeps the move clear.
 - After editing files in a git repository (other than `TODO*.md`), commit the

@@ -27,6 +27,11 @@
   making large changes across one or more files.
 - Keep each logical change focused on a single core purpose so it can be
   described as one thing.
+- Do only what the change needs. Do not add helpers, renames, refactors, or
+  support for extra cases on your own; they make review hard. When one seems
+  worth doing, tell the user and record it as a TODO for later.
+- Keep changed code close to the existing code. Keep its names, order, and
+  shape unless the change needs otherwise.
 - When the user asks for a specific fix or change, suggest an alternative first
   instead of editing right away only if a fundamentally simpler or better
   approach solves the root problem.

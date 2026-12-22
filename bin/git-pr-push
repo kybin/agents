@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a branch, commit selected files, push to origin, and return to base."""
+"""Create a branch, commit selected files, and push to origin."""
 
 import argparse
 import subprocess
@@ -15,12 +15,11 @@ def run_git(*args):
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         prog="git-pr-push",
-        usage="%(prog)s <branch> <msg> [-b <body>]... [--base <branch>] -- <file>...",
+        usage="%(prog)s <branch> <msg> [-b <body>]... -- <file>...",
     )
     parser.add_argument("branch")
     parser.add_argument("msg")
     parser.add_argument("-b", dest="bodies", action="append", default=[])
-    parser.add_argument("--base", default="main")
     parser.add_argument("files", nargs="*")
 
     if "--" in argv:
@@ -70,7 +69,6 @@ def main(argv):
         commit_args.extend(["-m", body])
     run_git(*commit_args)
     run_git("push", "-u", "origin", args.branch)
-    run_git("checkout", args.base)
     return 0
 
 

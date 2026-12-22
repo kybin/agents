@@ -51,11 +51,9 @@
   of trying inside the sandbox first.
 - Prefer `git-pr-push` when creating and pushing a new branch in one step, and
   `git-sync-main` for syncing or rebasing onto `main`.
-- Always switch back to `main` right after pushing a branch, including when
-  asked to push an existing branch after finishing work on it.
-- When a running test server reads files from the working tree, stay on the
-  branch under test until it is merged or the user is done testing, so the
-  server keeps serving that branch.
+- After pushing a branch, stay on it until it is merged or the user is done
+  testing. Programs and test servers started from the working tree read that
+  branch. Switch to `main` only after that.
 - After a work branch is merged into `main` or the default branch, always
   delete the work branch. Check that its commits are on the default branch
   first.
@@ -200,8 +198,8 @@
 ## Helper Scripts
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
 - `git-pr-push <branch> <msg> [-b <body>]... -- <files...>`: create a branch,
-  commit selected files, push to `origin`, and return to `main`. Run directly
-  outside the sandbox.
+  commit selected files, and push to `origin`. Run directly outside the
+  sandbox.
 - `git-sync-main [--prune | --rebase <branch>]`: fast-forward `main` from
   `origin/main`, optionally prune merged local branches, or rebase a branch
   onto `main` and push with `--force-with-lease`. Run directly outside the

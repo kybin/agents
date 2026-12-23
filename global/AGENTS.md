@@ -80,6 +80,10 @@
   usual commit size. Keep commits separate only when each could be reverted
   or used on its own. The small-commit size applies while working, not to
   what lands on `main`.
+- When a later commit on a branch fixes or undoes what an earlier commit on
+  the same branch did, fold it into that earlier commit without asking, so
+  the branch reads as if it was written that way from the start. Do not
+  leave commits like "tidy" or "fix" for work done in the middle.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.

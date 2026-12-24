@@ -125,6 +125,11 @@
 - When only the shape of commits changes (merging, splitting, reordering),
   do it with git directly and compare the final tree with the one before.
   Do not build or test each commit again.
+- In a repository that does not use pull requests, do not push work
+  branches. When the user says the work is done, shape the commits once,
+  switch to the default branch, and merge with
+  `git merge --ff-only <branch>`. If the fast-forward fails, rebase the
+  branch onto the default branch and merge again.
 
 ## Shell Commands
 - When a command needs network access, remote hosts, or access outside the

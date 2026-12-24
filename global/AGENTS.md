@@ -104,13 +104,17 @@
   right away, with an empty commit. Write the intent and the direction of
   the work in a few sentences. Do not add a heading like "Intent", and
   leave out details.
-- Work in local commits while the work is going on. Do not shape them yet.
-  Stack a fix to earlier work as a new commit, and write a short reason in
-  its message to help the final shaping.
+- Drop the empty commit locally as soon as the first real change is
+  committed. It stays only on the remote branch, to keep the draft pull
+  request open, until the next push replaces it.
+- Work in local commits while the work is going on. Do not push them until
+  the user says to push or that the work is done.
+- Do not shape the commits during the work. Stack a fix to earlier work as a
+  new commit, and write a short reason in its message to help the final
+  shaping.
 - When the user says the work is done, shape the commits once, then push
-  with `--force-with-lease` and mark the pull request ready. Drop the empty
-  first commit. The branch should read as if it was written that way from
-  the start.
+  with `--force-with-lease` and mark the pull request ready. The branch
+  should read as if it was written that way from the start.
 - Stop after the pull request is marked ready, and show its link. Merge only
   when the user asks for it after that. When one message asks to finish and
   merge together, still stop before the merge, as the message may be a prompt

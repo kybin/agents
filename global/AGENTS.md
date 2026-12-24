@@ -61,25 +61,14 @@
   user how to handle it.
 - Before starting new work, fetch `origin` and tell the user if the local
   default branch is behind or ahead of it.
-- Keep commits small, typically around 10 to 30 lines per commit, except when
-  moving or extracting existing code as a single unit keeps the move clear.
 - After editing files in a git repository (other than `TODO*.md`), commit the
   changes right away so the user can inspect them with `git show`.
 - When asked to make a group of changes, split them into multiple focused
   commits and report the range as `<before>..<last>` so the user can inspect
   all of them with `git show <before>..<last>`.
-- Include a new function and its paired tests in the same commit.
 - If recent commits have not been pushed yet and the user asks for a fix or
   rework related to them, amend or rebase those unpushed commits to keep the
   history clean instead of stacking fixup commits on top.
-- When asked to clean up commits, reduce them to fewer, larger commits instead
-  of splitting them further.
-- Before every merge or push, review the branch's commits and squash them by
-  meaning. Commits that only make sense together (such as a feature, its
-  wiring, and its config) become one commit, even if it is larger than the
-  usual commit size. Keep commits separate only when each could be reverted
-  or used on its own. The small-commit size applies while working, not to
-  what lands on `main`.
 - When a later commit on a branch fixes or undoes what an earlier commit on
   the same branch did, fold it into that earlier commit without asking, so
   the branch reads as if it was written that way from the start. Do not
@@ -116,6 +105,29 @@
   branch before finishing, so the pull request carries both the change and
   its docs. Update `DESIGN.md` only when a key domain rule or invariant
   changed; skip minor details.
+
+## Branch Workflow
+- When starting new work, create the branch and open a draft pull request
+  right away, with an empty commit. Write the intent and the direction of
+  the work in a few sentences. Do not add a heading like "Intent", and
+  leave out details.
+- Work in local commits while the work is going on. Do not shape them yet.
+- When the user says the work is done, shape the commits once, then push
+  and mark the pull request ready.
+- A commit is the smallest piece that reads on its own. A new function is
+  one commit, with its tests. Removing a function is one commit too. Put
+  things together when one shows nothing without the other, such as an
+  element and its style, or a field and the code that first uses it.
+- Order the commits so that each one is the base of the next. Among those,
+  put easy commits before hard ones.
+- Start each commit body with one line on the whole work and the pull
+  request number, like "Part of sorting tasks by a property (#31)." Then
+  write why the function is needed, and what it replaces or what replaced
+  it. On a branch with one commit, skip that first line.
+- Leave fine details like sizes and colors out of commit messages.
+- When only the shape of commits changes (merging, splitting, reordering),
+  do it with git directly and compare the final tree with the one before.
+  Do not build or test each commit again.
 
 ## Shell Commands
 - When a command needs network access, remote hosts, or access outside the
@@ -214,6 +226,13 @@
 - `todo [-v] [file]`: print the remaining TODO hierarchy from `file`
   (defaults to `TODO.md` in the current directory). `-v` also prints the body
   under each item.
+
+## One-off Scripts
+- When asked for a script to use once, write it in the session's temporary
+  folder, not in a repository, so nothing is left to delete.
+- Then print the command to run it, and show the script body in the reply.
+- When another account must run it and cannot read that folder, put a
+  readable copy in `/tmp` and give the command for that copy.
 
 ## Memory
 - When the user asks to remember a rule without naming a target, save it in

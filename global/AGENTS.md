@@ -111,6 +111,10 @@
   with `--force-with-lease` and mark the pull request ready. Drop the empty
   first commit. The branch should read as if it was written that way from
   the start.
+- Stop after the pull request is marked ready, and show its link. Merge only
+  when the user asks for it after that. When one message asks to finish and
+  merge together, still stop before the merge, as the message may be a prompt
+  suggestion sent by mistake.
 - A commit is the smallest piece that reads on its own. A new function is
   one commit, with its tests. Removing a function is one commit too. Put
   things together when one shows nothing without the other, such as an

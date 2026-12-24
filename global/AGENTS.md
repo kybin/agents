@@ -66,13 +66,6 @@
 - When asked to make a group of changes, split them into multiple focused
   commits and report the range as `<before>..<last>` so the user can inspect
   all of them with `git show <before>..<last>`.
-- If recent commits have not been pushed yet and the user asks for a fix or
-  rework related to them, amend or rebase those unpushed commits to keep the
-  history clean instead of stacking fixup commits on top.
-- When a later commit on a branch fixes or undoes what an earlier commit on
-  the same branch did, fold it into that earlier commit without asking, so
-  the branch reads as if it was written that way from the start. Do not
-  leave commits like "tidy" or "fix" for work done in the middle.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Always start git commit messages with a lowercase letter.
@@ -112,8 +105,12 @@
   the work in a few sentences. Do not add a heading like "Intent", and
   leave out details.
 - Work in local commits while the work is going on. Do not shape them yet.
+  Stack a fix to earlier work as a new commit, and write a short reason in
+  its message to help the final shaping.
 - When the user says the work is done, shape the commits once, then push
-  and mark the pull request ready.
+  with `--force-with-lease` and mark the pull request ready. Drop the empty
+  first commit. The branch should read as if it was written that way from
+  the start.
 - A commit is the smallest piece that reads on its own. A new function is
   one commit, with its tests. Removing a function is one commit too. Put
   things together when one shows nothing without the other, such as an

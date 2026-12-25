@@ -237,43 +237,35 @@
 - Before creating TODO files in a repository, propose adding `TODO*.md` to
   `.gitignore` if it is not already there. Once approved, only update
   `.gitignore`, commit it, and stop.
-- Use `TODO.md` in the repository root as the entry point. Do not write TODOs
-  directly in `TODO.md`; always write detailed TODOs in separate
-  `TODO-{name}.md` files and only reference them from `TODO.md`.
-- Each direct TODO in `TODO.md` maps to one git branch. Do all work under it on
-  that branch, and split tasks into well-sized direct TODOs so each branch
-  stays focused and manageable.
-- Start each TODO file with a `#` heading and write one summary line for the
-  key point of each item. Reference one child file at the end of a line as
-  ``(`TODO-{name}.md`)``, and break larger tasks down further in the same way.
-  Every `TODO-{name}.md` file must trace back up to `TODO.md`.
-- In `TODO.md`, put a blank line between direct TODOs.
+- Use `TODO.md` in the repository root as the entry point. It only references
+  `TODO-{name}.md` files, which hold the detailed TODOs.
+- Each direct TODO in `TODO.md` maps to one git branch. Size it so that the
+  branch stays focused.
+- Start each TODO file with a `#` heading and write one summary line per item.
+  Reference one child file at the end of a line as ``(`TODO-{name}.md`)``, and
+  break larger tasks down in the same way. Every file must trace back up to
+  `TODO.md`.
+- Put a blank line between direct TODOs, both in `TODO.md` and when printing
+  them.
 - Split TODOs by unit of work, not by file or place. List the files and
   places a task touches in its body instead.
-- When new TODOs come up, insert them in the right `TODO-{name}.md` file, or
-  create a new `TODO-{name}.md` file and reference it in the right place.
-- Add new TODOs at the end of the list unless the user asks for a different
-  position.
-- When a discussion settles specific details of a task, record them as a body
-  under its summary line, like a commit message body, so the work can proceed
-  from the TODO alone. Write the body as an indented plain paragraph after a
-  blank line, not as `-` bullets, so `todo` shows only the summary lines.
-- A TODO that does not reference another TODO is a leaf TODO.
-- Make each leaf TODO a complete, working change that does not leave unfinished
-  files or broken wiring. When moving or extracting existing code, keep the
-  move, caller updates, and old code removal in one leaf TODO instead of
-  splitting them across separate steps.
-- Once asked to proceed, treat one direct TODO in `TODO.md` as a single unit of
-  work and complete all of its leaf TODOs in one turn before stopping. Follow
-  references down to each leaf TODO in order, complete it, and delete its line
-  (or stop to explain an alternative or why it is not needed). Whenever a TODO
-  file becomes empty, remove it and delete its line in the parent TODO.
-- When there is no prior context and the user gives a short prompt to continue
-  (such as "next", "let's go", or "proceed"), run `todo` to find the next task
-  and work on the first direct TODO in `TODO.md`.
+- Add new TODOs at the end of the right file, or in a new referenced file,
+  unless the user asks for a different position.
+- Record details settled in a discussion as a body under the summary line, so
+  the work can proceed from the TODO alone. Write it as an indented plain
+  paragraph after a blank line, not as `-` bullets, so `todo` shows only the
+  summary lines.
+- A leaf TODO is one that does not reference another TODO. Make each one a
+  complete, working change. When moving code, keep the move, caller updates,
+  and old code removal in one leaf TODO.
+- Once asked to proceed, complete all leaf TODOs of one direct TODO in order,
+  in one turn. Delete the line of each finished one, or stop to explain an
+  alternative or why it is not needed. Remove a TODO file when it becomes
+  empty, with its line in the parent TODO.
+- When a short prompt like "next" or "proceed" comes without prior context,
+  run `todo` and work on the first direct TODO in `TODO.md`.
 - When the user asks about their tasks or says `todo`, run `todo` in that
-  folder and print its output, with a blank line between direct TODOs of
-  `TODO.md`.
+  folder and print its output.
 
 ## Orchestration
 - The orchestrator reviews workers' output and has them fix any issues found.

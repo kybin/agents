@@ -209,8 +209,10 @@
   under each item.
 
 ## One-off Scripts
-- When asked for a script to use once, write it in the session's temporary
-  folder, not in a repository, so nothing is left to delete.
+- When the user has to run commands by hand, or asks for a script to use
+  once, write a script in the session's temporary folder, not in a
+  repository, so nothing is left to delete. A single short command that
+  only reads can be given as is.
 - Then print the command to run it, and show the script body in the reply.
 - When another account must run it and cannot read that folder, put a
   readable copy in `/tmp` and give the command for that copy.

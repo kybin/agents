@@ -49,8 +49,8 @@
 - Run `git` commands that require write access (such as `git add`,
   `git commit`, `git init`, `git push`) directly outside the sandbox instead
   of trying inside the sandbox first.
-- Prefer `git-pr-push` when creating and pushing a new branch in one step, and
-  `git-sync-main` for syncing or rebasing onto `main`.
+- Use `git-sync-main` to sync `main`. Use its `--rebase` only when the user
+  has allowed a push, as it also pushes.
 - After pushing a branch, stay on it until it is merged or the user is done
   testing. Programs and test servers started from the working tree read that
   branch. Switch to `main` only after that.
@@ -223,9 +223,6 @@
 
 ## Helper Scripts
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
-- `git-pr-push <branch> <msg> [-b <body>]... -- <files...>`: create a branch,
-  commit selected files, and push to `origin`. Run directly outside the
-  sandbox.
 - `git-sync-main [--prune | --rebase <branch>]`: fast-forward `main` from
   `origin/main`, optionally prune merged local branches, or rebase a branch
   onto `main` and push with `--force-with-lease`. Run directly outside the

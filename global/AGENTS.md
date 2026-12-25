@@ -46,9 +46,6 @@
   "the production repository", instead.
 
 ## Git
-- Run `git` commands that require write access (such as `git add`,
-  `git commit`, `git init`, `git push`) directly outside the sandbox instead
-  of trying inside the sandbox first.
 - Use `git-sync-main` to sync `main`. Use its `--rebase` only when the user
   has allowed a push, as it also pushes.
 - After pushing a branch, stay on it until it is merged or the user is done
@@ -140,10 +137,11 @@
   branch onto the default branch and merge again.
 
 ## Shell Commands
-- When a command needs network access, remote hosts, or access outside the
-  workspace (such as `ansible`, `ssh`, `curl`, or tools writing to `$HOME`),
-  and the user or a rule asks for or allows it, run it directly outside the
-  sandbox instead of trying inside the sandbox first.
+- Run these directly outside the sandbox instead of trying inside it first:
+  `git` commands that write (also through `git-sync-main`), `go-check`,
+  `go get`, `go build`, `go test`, and commands that need the network, a remote
+  host, or access outside the workspace, when the user or a rule asks for or
+  allows them.
 - Chain sequential commands that share the same sandbox mode with `&&` in a
   single command call when possible.
 
@@ -211,9 +209,7 @@
   so they do not look like step comments in the main flow.
 
 ## Go
-- Prefer `go-check` over raw `go vet`, `go test`, and `go build` commands. Run
-  `go-check`, `go get`, `go build`, and `go test` directly outside the sandbox
-  instead of trying inside the sandbox first.
+- Prefer `go-check` over raw `go vet`, `go test`, and `go build` commands.
 - Do not put blank lines inside function bodies.
 - Do not put variable declarations inside `if` conditions; declare them on
   the previous line.
@@ -225,10 +221,9 @@
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
 - `git-sync-main [--prune | --rebase <branch>]`: fast-forward `main` from
   `origin/main`, optionally prune merged local branches, or rebase a branch
-  onto `main` and push with `--force-with-lease`. Run directly outside the
-  sandbox.
+  onto `main` and push with `--force-with-lease`.
 - `go-check [dir] [--no-build]`: run `go vet`, `go test`, and `go build` in a
-  Go module directory. Run directly outside the sandbox.
+  Go module directory.
 - `md-check <file.md>...`: check that Markdown files stay within 80 columns.
 - `todo [-v] [file]`: print the remaining TODO hierarchy from `file`
   (defaults to `TODO.md` in the current directory). `-v` also prints the body

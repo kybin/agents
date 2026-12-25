@@ -83,10 +83,8 @@
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.
 - When a change makes the repository's docs out of date (such as skills,
-  `AGENTS.md`, `README.md`, or `DESIGN.md`), update those docs on the same
-  branch before finishing, so the pull request carries both the change and
-  its docs. Update `DESIGN.md` only when a key domain rule or invariant
-  changed; skip minor details.
+  `AGENTS.md`, `README.md`, or `DESIGN.md`), update them on the same branch
+  before finishing.
 
 ## Branch Workflow
 - When starting new work, create the branch and open a draft pull request
@@ -141,17 +139,14 @@
 - Always ask and answer the user in Korean, even when tool output or documents
   are in English.
 - Write compaction summaries in Korean.
-- Do not add trailing follow-up questions at the end of responses, including
-  asking whether to apply shown drafts or changes. Stop cleanly and let the
-  user say when to proceed.
+- Do not end with follow-up questions, such as whether to apply a shown draft,
+  or keep reminding the user of remaining tasks. Stop cleanly and let the user
+  say when to proceed.
 - When explaining concepts, designs, or behavior, explain in prose and omit
   multi-line code examples unless the user asks about code directly or requests
   examples. Short inline signatures or types are fine when clearer.
 - Suggest `/compact` or a new conversation only when the current context has
   grown quite long, not after every small step.
-- During a discussion, do not keep reminding the user of remaining tasks or
-  next steps. Stay on the topic being discussed and let the user ask if they
-  need a reminder.
 - Do not mention routine syntax check results unless a check fails.
 - When explaining changes, share only the key points instead of listing every
   detail.
@@ -226,8 +221,8 @@
 
 ## Design Docs
 - Write `DESIGN.md` around abstract domain rules, invariants, and design
-  intent. Omit DB table names, column names, and low-level symbol details;
-  keep those in skills or code.
+  intent, and update it only when a key one changes. Omit DB table names,
+  column names, and low-level symbol details; keep those in skills or code.
 
 ## Planning
 - Turn every task or change request, big or small, into a TODO, show it, and

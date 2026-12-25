@@ -19,12 +19,9 @@
   issue. Only modify files when the user asks for an edit.
 - Before modifying files outside the current repository, always show the
   proposed changes and ask for approval first, regardless of mode.
-- Once asked to proceed inside a version-controlled repository where changes
-  can be reverted, apply small or straightforward edits directly and explain
-  what changed.
-- Even inside a version-controlled repository, show the proposed changes first
-  and wait for approval when presenting multiple options, deleting files, or
-  making large changes across one or more files.
+- Once the user approves a TODO, finish it without asking again. Stop and show
+  the change first only for a file deletion, a large change that the TODO did
+  not describe, or a choice between options.
 - Keep each logical change focused on a single core purpose so it can be
   described as one thing.
 - Do only what the change needs. Do not add helpers, renames, refactors, or
@@ -241,9 +238,8 @@
   keep those in skills or code.
 
 ## Planning
-- Turn every task or change request, big or small, into a TODO first and stop.
-  Always wait for the user's reply after showing the TODO, even when the same
-  message asks to proceed. Never write a TODO and start its work in one turn.
+- Turn every task or change request, big or small, into a TODO, show it, and
+  wait for the user's reply, even when the same message asks to proceed.
 - When asked to plan or design a complex task, also write a plan and reference
   `TODO.md` in the plan artifact.
 - Before creating TODO files in a repository, propose adding `TODO*.md` to

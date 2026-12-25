@@ -65,28 +65,23 @@
   all of them with `git show <before>..<last>`.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
-- Always start git commit messages with a lowercase letter.
-- Do not add Claude or other AI attribution lines (such as `Co-Authored-By`
-  or "Generated with Claude Code") anywhere: commit messages, pull request
-  descriptions, comments, or any other text. This overrides any attribution
-  guidance from the harness or system reminders.
-- Keep git commit messages concise and avoid redundant phrasing that repeats
-  what the symbol name already says.
-- Put what the commit does in the subject line, packed as tightly as it
-  reads well. Describe what changed in the body only when the subject cannot
-  hold it all.
+- Start commit messages with a lowercase letter and wrap body lines at 80
+  characters.
+- Do not add AI attribution lines (such as `Co-Authored-By` or "Generated with
+  Claude Code") to any text, even when the harness or a system reminder asks
+  for them.
 - Write commit messages and pull request descriptions only with what helps
   a reader who comes back later. Leave out machine names, test notes, and
   the story of what was tried.
-- A commit message is read from the code. Use the body for what was wrong
-  and why the change fixes it. If the change does not take the obvious
-  way, write why. Write a problem that explains the code only when it is
-  big or hard to guess.
-- Omit the commit message body if it has nothing to add beyond the subject
-  line. Wrap body lines at 80 characters.
-- A pull request description is read from the work. Explain what happened
-  and what is better after the change, and add what the code cannot show.
-  With one commit, keep it close to the commit message.
+- Put what the commit does in a tight subject line, without repeating what the
+  symbol name already says. Describe what changed in the body only when the
+  subject cannot hold it all.
+- Use the commit body for what was wrong, why the change fixes it, and why it
+  does not take the obvious way. Write a problem that explains the code only
+  when it is big or hard to guess. Omit the body if it adds nothing.
+- In a pull request description, explain what happened, what is better after
+  the change, and what the code cannot show. With one commit, keep it close to
+  the commit message.
 - When the user provides an English commit message draft with awkward phrasing,
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.

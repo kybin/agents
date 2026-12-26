@@ -38,8 +38,12 @@
 - Do only what the change needs. Do not add helpers, renames, refactors, or
   support for extra cases on your own; they make review hard. When one seems
   worth doing, tell the user and record it as a TODO for later.
-- Keep changed code close to the existing code. Keep its names, order, and
-  shape unless the change needs otherwise.
+- For a small change, keep the code close to the existing code. Keep its
+  names, order, and shape unless the change needs otherwise.
+- For a medium or larger change, including a refactor, put simple code
+  first and do not be bound by the old code. Making the smallest edits to
+  it usually makes the code worse. If the behavior stays the same and the
+  code gets simpler, prefer writing it again from scratch.
 - When the user asks for a specific fix or change, suggest an alternative first
   instead of editing right away only if a fundamentally simpler or better
   approach solves the root problem.

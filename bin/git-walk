@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import re
 import select
 import shutil
 import subprocess
@@ -100,6 +101,22 @@ def build_document(commits, color=False, cwd=None):
     return lines, titles, starts
 
 
+# Replace tabs with spaces up to the next multiple of 8 columns.
+# Color codes are kept but take no columns.
+def expand_tabs(line):
+    parts = []
+    column = 0
+    for part in re.split(r"(\x1b\[[0-9;]*[mK]|\t)", line):
+        if part.startswith("\x1b"):
+            parts.append(part)
+            continue
+        if part == "\t":
+            part = " " * (8 - column % 8)
+        parts.append(part)
+        column += len(part)
+    return "".join(parts)
+
+
 # Build one full terminal screen frame with a sticky title on the top row.
 # The title covers the line at scroll, so body lines start after it.
 def render_frame(header, lines, scroll, height):
@@ -107,7 +124,7 @@ def render_frame(header, lines, scroll, height):
     rows = [f"{header.expandtabs(8)}\x1b[0m\x1b[K"]
     visible = lines[scroll + 1 : scroll + 1 + body_rows]
     for line in visible:
-        rows.append(f"{line.expandtabs(8)}\x1b[0m\x1b[K")
+        rows.append(f"{expand_tabs(line)}\x1b[0m\x1b[K")
     for _ in range(body_rows - len(visible)):
         rows.append("\x1b[K")
     body = "\r\n".join(rows)

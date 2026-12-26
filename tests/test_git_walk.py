@@ -202,6 +202,18 @@ class GitWalkTests(unittest.TestCase):
         self.assertIn("+one", lines[: starts[1]])
         self.assertIn("+two", lines[starts[1] :])
 
+    def test_expand_tabs(self):
+        cases = [
+            (" \tx", "        x"),
+            ("\x1b[31m-\tx\x1b[m", "\x1b[31m-       x\x1b[m"),
+            (
+                "\x1b[32m+\x1b[m\t\x1b[32mx\ty\x1b[m",
+                "\x1b[32m+\x1b[m       \x1b[32mx       y\x1b[m",
+            ),
+        ]
+        for line, want in cases:
+            self.assertEqual(git_walk.expand_tabs(line), want)
+
     def test_render_frame(self):
         frame = git_walk.render_frame(
             "[1/2] abc first",

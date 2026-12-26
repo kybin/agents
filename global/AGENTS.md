@@ -179,8 +179,9 @@
   failure messages); repeat context only when unavoidable.
 - Prefer splitting complex `if` conditions into separate, clearer `if`
   statements instead of combining them to save lines.
-- Prefer simple, readable code over optimizations that add complexity;
-  measure first before optimizing for performance.
+- When writing new code or refactoring, prefer simple code over faster but
+  complex code. The exception is a hot path where the speed gain is large:
+  use the faster, complex code there, and write the reason in a comment.
 - For performance work, profile first, make one small change at a time, and
   measure after each step. Stop adding changes once the gain becomes small.
 - Match checks to the size of a change. Start with the cheapest one that can

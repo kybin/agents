@@ -183,6 +183,11 @@
   failure messages); repeat context only when unavoidable.
 - Prefer splitting complex `if` conditions into separate, clearer `if`
   statements instead of combining them to save lines.
+- Use a one-line `for` header with a start, a condition, and a step only for
+  simple counting. When the loop walks something else, such as a path or a
+  linked list, keep only the condition in the header, and put the start above
+  the loop and the step at the end of its body.
+- When it is not clear from the condition why a loop ends, say it in a comment.
 - When writing new code or refactoring, prefer simple code over faster but
   complex code. The exception is a hot path where the speed gain is large:
   use the faster, complex code there, and write the reason in a comment.

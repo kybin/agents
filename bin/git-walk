@@ -75,7 +75,13 @@ def format_commit(commit, index, total, color=False, cwd=None):
     return header, body.rstrip(), diff
 
 
+# Wrap a line in magenta.
+def paint_message(line):
+    return f"\x1b[35m{line}\x1b[m"
+
+
 # Join all commits into one line list with a blank line around each title.
+# With color, titles and bodies are magenta.
 # Return the lines, the titles, and the line index where each title starts.
 def build_document(commits, color=False, cwd=None):
     lines = []
@@ -92,15 +98,18 @@ def build_document(commits, color=False, cwd=None):
         if rendered is None:
             return None
         header, body, diff = rendered
+        body_lines = [f"    {line}" if line else "" for line in body.splitlines()]
+        if color:
+            header = paint_message(header)
+            body_lines = [paint_message(line) for line in body_lines]
         if index > 0:
             lines.append("")
         titles.append(header)
         starts.append(len(lines))
         lines.append(header)
         lines.append("")
-        if body:
-            for line in body.splitlines():
-                lines.append(f"    {line}" if line else "")
+        if body_lines:
+            lines.extend(body_lines)
             lines.append("")
         lines.extend(diff.splitlines())
     return lines, titles, starts
@@ -126,7 +135,7 @@ def expand_tabs(line):
 # The title covers the line at scroll, so body lines start after it.
 def render_frame(header, lines, scroll, height):
     body_rows = max(0, height - 1)
-    rows = [f"{header.expandtabs(8)}\x1b[0m\x1b[K"]
+    rows = [f"{expand_tabs(header)}\x1b[0m\x1b[K"]
     visible = lines[scroll + 1 : scroll + 1 + body_rows]
     for line in visible:
         rows.append(f"{expand_tabs(line)}\x1b[0m\x1b[K")

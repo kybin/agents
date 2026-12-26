@@ -220,6 +220,16 @@ class GitWalkTests(unittest.TestCase):
         )
         self.assertTrue(lines[6].startswith("diff --git "))
 
+        colored, colored_titles, _ = git_walk.build_document(
+            [commit],
+            color=True,
+            cwd=self.repo,
+        )
+        self.assertEqual(colored_titles[0], f"\x1b[35m{titles[0]}\x1b[m")
+        self.assertEqual(colored[0], colored_titles[0])
+        self.assertEqual(colored[2], "\x1b[35m    first\x1b[m")
+        self.assertEqual(colored[4], "\x1b[35m    second\x1b[m")
+
     def test_expand_tabs(self):
         cases = [
             (" \tx", "        x"),
@@ -356,8 +366,8 @@ class GitWalkTests(unittest.TestCase):
             slave_fd = None
             output = b""
             stage = 0
-            first_header = b"\x1b[H\x1b[?7l[1/2]"
-            second_header = b"\x1b[H\x1b[?7l[2/2]"
+            first_header = b"\x1b[H\x1b[?7l\x1b[35m[1/2]"
+            second_header = b"\x1b[H\x1b[?7l\x1b[35m[2/2]"
             while True:
                 ready, _, _ = select.select([master_fd], [], [], 5.0)
                 self.assertTrue(ready, "timed out reading from viewer pty")

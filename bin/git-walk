@@ -75,13 +75,13 @@ def format_commit(commit, index, total, color=False, cwd=None):
     return header, body.rstrip(), diff
 
 
-# Wrap a line in magenta.
+# Wrap a line in yellow.
 def paint_message(line):
-    return f"\x1b[35m{line}\x1b[m"
+    return f"\x1b[33m{line}\x1b[m"
 
 
 # Join all commits into one line list with a blank line around each title.
-# With color, titles and bodies are magenta.
+# With color, titles and bodies are yellow.
 # Return the lines, the titles, and the line index where each title starts.
 def build_document(commits, color=False, cwd=None):
     lines = []

@@ -90,6 +90,8 @@
 - In a pull request description, explain what happened, what is better after
   the change, and what the code cannot show. With one commit, keep it close to
   the commit message.
+- In commit messages and pull request descriptions, start with why the change
+  was needed. Use short sentences and words the user already uses.
 - When the user provides an English commit message draft with awkward phrasing,
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.

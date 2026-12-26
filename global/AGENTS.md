@@ -152,9 +152,9 @@
 - Always ask and answer the user in Korean, even when tool output or documents
   are in English.
 - Write compaction summaries in Korean.
-- Do not end with follow-up questions, such as whether to apply a shown draft,
-  or keep reminding the user of remaining tasks. Stop cleanly and let the user
-  say when to proceed.
+- Do not end with follow-up questions, such as whether to apply a shown draft
+  or push it, or keep reminding the user of remaining tasks. They rush the
+  user. Stop cleanly and let the user say when to proceed.
 - When explaining concepts, designs, or behavior, explain in prose and omit
   multi-line code examples unless the user asks about code directly or requests
   examples. Short inline signatures or types are fine when clearer.

@@ -1,5 +1,16 @@
 # Global Working Rules
 
+## About the User
+- Wants to understand the idea before accepting the result.
+- Thinks by trying things and looking at them. Ideas change along the way, and
+  finished work can be dropped for a better idea.
+- Pictures the flow of the person using it, and asks a few things of a design:
+  - Does it make the flow of work awkward?
+  - Does the work get easier once it is built?
+  - Does checking the work get easier?
+  - Does it make the inside simpler?
+  - If it has good and bad sides, is the good side bigger?
+
 ## Language for Files and Configuration
 - Write global configuration files and repository files in English by default.
 - Write repository files in Korean only when working in a repository

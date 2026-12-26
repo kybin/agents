@@ -146,7 +146,7 @@ class GitWalkTests(unittest.TestCase):
         first = commit_file(self.repo, "a.txt", "one\n", "first feat")
         commit_file(self.repo, "a.txt", "two\n", "second feat")
 
-        header, diff = git_walk.format_commit(
+        header, body, diff = git_walk.format_commit(
             first,
             0,
             2,
@@ -155,6 +155,7 @@ class GitWalkTests(unittest.TestCase):
         )
         self.assertTrue(header.startswith("[1/2] "))
         self.assertTrue(header.endswith(" first feat"))
+        self.assertEqual(body, "")
         self.assertIn("-base\n+one\n", diff)
         self.assertNotIn("+two\n", diff)
 
@@ -201,6 +202,23 @@ class GitWalkTests(unittest.TestCase):
         self.assertEqual(lines[starts[1] + 1], "")
         self.assertIn("+one", lines[: starts[1]])
         self.assertIn("+two", lines[starts[1] :])
+
+    def test_build_document_with_body(self):
+        commit_file(self.repo, "a.txt", "base\n", "base commit")
+        commit = commit_file(
+            self.repo,
+            "a.txt",
+            "one\n",
+            "with body\n\nfirst\n\nsecond",
+        )
+
+        lines, titles, _ = git_walk.build_document([commit], cwd=self.repo)
+        self.assertTrue(titles[0].endswith(" with body"))
+        self.assertEqual(
+            lines[:6],
+            [titles[0], "", "    first", "", "    second", ""],
+        )
+        self.assertTrue(lines[6].startswith("diff --git "))
 
     def test_expand_tabs(self):
         cases = [

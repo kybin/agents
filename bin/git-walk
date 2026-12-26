@@ -58,11 +58,12 @@ def list_commits(base, branch, cwd=None):
     return out.splitlines()
 
 
-# Return the commit status header and patch text for a commit at 0-based index.
+# Return the commit status header, message body, and patch text for a commit at 0-based index.
 def format_commit(commit, index, total, color=False, cwd=None):
-    summary = git_output(["show", "-s", "--format=%h %s", commit], cwd=cwd)
-    if summary is None:
+    message = git_output(["show", "-s", "--format=%h %s%n%b", commit], cwd=cwd)
+    if message is None:
         return None
+    summary, _, body = message.partition("\n")
     color_flag = "--color=always" if color else "--color=never"
     diff = git_output(
         ["show", color_flag, "--format=", "--root", commit],
@@ -71,7 +72,7 @@ def format_commit(commit, index, total, color=False, cwd=None):
     if diff is None:
         return None
     header = f"[{index + 1}/{total}] {summary.strip()}"
-    return header, diff
+    return header, body.rstrip(), diff
 
 
 # Join all commits into one line list with a blank line around each title.
@@ -90,13 +91,17 @@ def build_document(commits, color=False, cwd=None):
         )
         if rendered is None:
             return None
-        header, diff = rendered
+        header, body, diff = rendered
         if index > 0:
             lines.append("")
         titles.append(header)
         starts.append(len(lines))
         lines.append(header)
         lines.append("")
+        if body:
+            for line in body.splitlines():
+                lines.append(f"    {line}" if line else "")
+            lines.append("")
         lines.extend(diff.splitlines())
     return lines, titles, starts
 

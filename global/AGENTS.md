@@ -62,6 +62,9 @@
 - After a work branch is merged into `main` or the default branch, always
   delete the work branch. Check that its commits are on the default branch
   first.
+- Before merging a pull request, check that the GitHub repository deletes
+  merged branches automatically (`delete_branch_on_merge`). If it is off,
+  turn it on with `gh repo edit --delete-branch-on-merge`.
 - Before starting work, if a previously edited branch still remains, ask the
   user how to handle it.
 - Before starting new work, fetch `origin` and tell the user if the local

@@ -93,12 +93,12 @@
 - Put what the commit does in a tight subject line, without repeating what the
   symbol name already says. Describe what changed in the body only when the
   subject cannot hold it all.
-- Use the commit body for what was wrong, why the change fixes it, and why it
-  does not take the obvious way. Write a problem that explains the code only
-  when it is big or hard to guess. Omit the body if it adds nothing.
-- In a pull request description, explain what happened, what is better after
-  the change, and what the code cannot show. With one commit, keep it close to
-  the commit message.
+- Keep commit bodies and pull request descriptions to the key point: why the
+  change was needed, in one or two sentences. Omit a commit body that adds
+  nothing.
+- Add one more sentence only for something a reader would get wrong from the
+  code alone.
+- With one commit, use the commit body as the pull request description.
 - In commit messages and pull request descriptions, start with why the change
   was needed. Use short sentences and words the user already uses.
 - When the user provides an English commit message draft with awkward phrasing,

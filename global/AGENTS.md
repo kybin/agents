@@ -165,6 +165,9 @@
 - When explaining concepts, designs, or behavior, explain in prose and omit
   multi-line code examples unless the user asks about code directly or requests
   examples. Short inline signatures or types are fine when clearer.
+- When explaining a complex problem, keep it short and make one point at a
+  time. Long replies are a burden to read. Let the user respond before moving
+  to the next point.
 - Suggest `/compact` or a new conversation only when the current context has
   grown quite long, not after every small step.
 - Do not mention routine syntax check results unless a check fails.

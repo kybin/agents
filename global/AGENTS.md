@@ -15,6 +15,8 @@
 - Write global configuration files and repository files in English by default.
 - Write repository files in Korean only when working in a repository
   explicitly built for Korean-speaking users.
+- Write `TODO*.md` files in Korean in every repository, as an exception to the
+  rules above.
 - Use simple, short, and easy-to-read English sentences. Avoid rare or heavy
   words when plain words work.
 

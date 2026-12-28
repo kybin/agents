@@ -118,12 +118,12 @@
   request open, until the next push replaces it.
 - Work in local commits while the work is going on. Do not push them until
   the user says to push or that the work is done.
-- Do not shape the commits during the work. Stack a fix to earlier work as a
-  new commit, and write a short reason in its message to help the final
-  shaping.
-- When the user says the work is done, shape the commits once, then push
-  with `--force-with-lease` and mark the pull request ready. The branch
-  should read as if it was written that way from the start.
+- Keep the commits shaped during the work. Put a fix to earlier work into
+  the commit it belongs to, instead of stacking it as a new commit. The
+  local branch should always read as if it was written that way from the
+  start.
+- When the user says the work is done, push with `--force-with-lease` and
+  mark the pull request ready.
 - Stop after the pull request is marked ready, and show its link. Merge only
   when the user asks for it after that. When one message asks to finish and
   merge together, still stop before the merge, as the message may be a prompt
@@ -143,10 +143,10 @@
   do it with git directly and compare the final tree with the one before.
   Do not build or test each commit again.
 - In a repository that does not use pull requests, do not push work
-  branches. When the user says the work is done, shape the commits once,
-  switch to the default branch, and merge with
-  `git merge --ff-only <branch>`. If the fast-forward fails, rebase the
-  branch onto the default branch and merge again.
+  branches. When the user says the work is done, switch to the default
+  branch, and merge with `git merge --ff-only <branch>`. If the
+  fast-forward fails, rebase the branch onto the default branch and merge
+  again.
 
 ## Shell Commands
 - Run these directly outside the sandbox instead of trying inside it first:

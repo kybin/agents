@@ -116,8 +116,10 @@
 - Drop the empty commit locally as soon as the first real change is
   committed. It stays only on the remote branch, to keep the draft pull
   request open, until the next push replaces it.
-- Work in local commits while the work is going on. Do not push them until
-  the user says to push or that the work is done.
+- Work in local commits while the work is going on. Push only when the
+  user says to push or that the work is done.
+- One go-ahead allows one push. After a later fix, do not push again just
+  because the branch was pushed before. Wait until the user says to push.
 - Keep the commits shaped during the work. Put a fix to earlier work into
   the commit it belongs to, instead of stacking it as a new commit. The
   local branch should always read as if it was written that way from the

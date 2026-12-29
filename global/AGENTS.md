@@ -145,10 +145,9 @@
   do it with git directly and compare the final tree with the one before.
   Do not build or test each commit again.
 - In a repository that does not use pull requests, do not push work
-  branches. When the user says the work is done, switch to the default
-  branch, and merge with `git merge --ff-only <branch>`. If the
-  fast-forward fails, rebase the branch onto the default branch and merge
-  again.
+  branches. When the user says to merge, switch to the default branch, and
+  merge with `git merge --ff-only <branch>`. If the fast-forward fails,
+  rebase the branch onto the default branch and merge again.
 
 ## Shell Commands
 - Run these directly outside the sandbox instead of trying inside it first:

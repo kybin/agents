@@ -117,18 +117,18 @@
   committed. It stays only on the remote branch, to keep the draft pull
   request open, until the next push replaces it.
 - Work in local commits while the work is going on. Push only when the
-  user says to push or that the work is done.
+  user says to push.
 - One go-ahead allows one push. After a later fix, do not push again just
   because the branch was pushed before. Wait until the user says to push.
 - Keep the commits shaped during the work. Put a fix to earlier work into
   the commit it belongs to, instead of stacking it as a new commit. The
   local branch should always read as if it was written that way from the
   start.
-- When the user says the work is done, push with `--force-with-lease` and
-  mark the pull request ready.
-- Stop after the pull request is marked ready, and show its link. Merge only
-  when the user asks for it after that. When one message asks to finish and
-  merge together, still stop before the merge, as the message may be a prompt
+- When the user says to push, push with `--force-with-lease` and mark the
+  pull request ready, so the user does not have to ask for it later.
+- Stop after the push, and show the pull request link. Merge only when the
+  user asks for it after that. When one message asks to push and merge
+  together, still stop before the merge, as the message may be a prompt
   suggestion sent by mistake.
 - A commit is the smallest piece that reads on its own. A new function is
   one commit, with its tests. Removing a function is one commit too. Put

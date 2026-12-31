@@ -218,6 +218,10 @@
 - In long functions, use brief single-line comments to separate logical steps.
 - Place comments that explain a branch inside the `if` block, not above it,
   so they do not look like step comments in the main flow.
+- In tests, write the whole input and the wanted result inside each test
+  case, even when cases repeat the same text. A reader should understand a
+  case by reading only that case, without looking up a variable or a helper
+  defined elsewhere.
 
 ## Go
 - Prefer `go-check` over raw `go vet`, `go test`, and `go build` commands.

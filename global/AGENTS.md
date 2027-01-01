@@ -112,9 +112,10 @@
 - Order the commits so that each one is the base of the next. Among those,
   put easy commits before hard ones.
 - Start each commit body with one line on the whole work, like "Part of
-  sorting tasks by a property." Then write why the function is needed, and
-  what it replaces or what replaced it. On a branch with one commit, skip
-  that first line.
+  sorting tasks by a property." Do not add the pull request number to it, and
+  put a blank line after it. Then write why the function is needed, and what
+  it replaces or what replaced it. On a branch with one commit, skip that
+  first line.
 - When only the shape of commits changes (merging, splitting, reordering),
   do it with git directly and compare the final tree with the one before.
   Do not build or test each commit again.

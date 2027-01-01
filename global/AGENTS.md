@@ -257,7 +257,8 @@ change. Tell the user what the choice gives up.
   wait for the user's reply, even when the same message asks to proceed.
 - Start only when the user's reply clearly says to proceed. A question, an
   opinion, or a correction to the TODO is not approval. Show the updated TODO
-  and wait again, even when the reply seems to agree.
+  and wait again, even when the reply seems to agree. Praise for finished work,
+  like "looks good", is not a go-ahead for the next step, such as a merge.
 - When asked to plan or design a complex task, also write a plan and reference
   `TODO.md` in the plan artifact.
 - Before creating TODO files in a repository, propose adding `TODO*.md` to

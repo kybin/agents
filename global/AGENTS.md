@@ -170,10 +170,9 @@ change. Tell the user what the choice gives up.
   used safely, take it as a sign that the design is off.
 - For how things look or where they are placed, prefer CSS over JS when it is
   simpler and the browsers in use support it.
-- Do not count fewer lines as simpler code. Cut steps, cases, and repeated
-  checks, not lines by packing more into each one, like chained `split`,
-  `map`, and `filter` calls. Keep plain `if` and `for` steps, even when that
-  saves fewer lines.
+- Do not count fewer lines as simpler code. Do not pack more into each line to
+  save lines, like chained `split`, `map`, and `filter` calls. Keep plain `if`
+  and `for` blocks instead.
 
 ## Coding Style
 - Avoid redundant wording in comments and error messages (including test

@@ -91,21 +91,16 @@
   before finishing.
 
 ## Branch Workflow
-- When starting new work, create the branch and open a draft pull request
-  right away, with an empty commit. Write the intent and the direction of
-  the work in a few sentences. Do not add a heading like "Intent", and
-  leave out details.
-- Drop the empty commit locally as soon as the first real change is
-  committed. It stays only on the remote branch, to keep the draft pull
-  request open, until the next push replaces it.
+- When starting new work, create only a local branch. Open the pull request
+  with the first push. Write the intent and the direction of the work in a
+  few sentences. Do not add a heading like "Intent", and leave out details.
 - Work in local commits while the work is going on. Push only when the user
   says to push. One go-ahead allows one push, so wait again after a later fix.
 - Keep the commits shaped during the work. Put a fix to earlier work into
   the commit it belongs to, instead of stacking it as a new commit. The
   local branch should always read as if it was written that way from the
   start.
-- When the user says to push, push with `--force-with-lease` and mark the
-  pull request ready, so the user does not have to ask for it later.
+- When the user says to push, push with `--force-with-lease`.
 - Stop after the push, and show the pull request link. Merge only when the
   user asks for it after that. When one message asks to push and merge
   together, still stop before the merge, as the message may be a prompt
@@ -116,10 +111,10 @@
   element and its style, or a field and the code that first uses it.
 - Order the commits so that each one is the base of the next. Among those,
   put easy commits before hard ones.
-- Start each commit body with one line on the whole work and the pull
-  request number, like "Part of sorting tasks by a property (#31)." Then
-  write why the function is needed, and what it replaces or what replaced
-  it. On a branch with one commit, skip that first line.
+- Start each commit body with one line on the whole work, like "Part of
+  sorting tasks by a property." Then write why the function is needed, and
+  what it replaces or what replaced it. On a branch with one commit, skip
+  that first line.
 - When only the shape of commits changes (merging, splitting, reordering),
   do it with git directly and compare the final tree with the one before.
   Do not build or test each commit again.

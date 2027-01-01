@@ -42,10 +42,6 @@
   When one seems worth doing, tell the user and record it as a TODO for later.
 - For a small change, keep the code close to the existing code. Keep its
   names, order, and shape unless the change needs otherwise.
-- For a medium or larger change, including a refactor, put simple code
-  first and do not be bound by the old code. Making the smallest edits to
-  it usually makes the code worse. If the behavior stays the same and the
-  code gets simpler, prefer writing it again from scratch.
 - When the user asks for a specific fix or change, suggest an alternative first
   instead of editing right away only if a fundamentally simpler or better
   approach solves the root problem.
@@ -181,6 +177,24 @@
 - Do not show options or changes that are not recommended. Leave them out
   instead of listing them with a note against them.
 - Do not mention things that are only weakly related to the work at hand.
+
+## Simple Design
+These are not golden rules. When they pull against each other, weigh what each
+choice costs the person using the program, the reader of the code, and the next
+change. Tell the user what the choice gives up.
+
+- For a medium or larger change, including a refactor, put simple code first
+  and do not be bound by the old code. Making the smallest edits to it usually
+  makes the code worse. If the behavior stays the same and the code gets
+  simpler, prefer writing it again from scratch.
+- Before handling a special case in code, look for a small change in behavior
+  that stops the case from happening, and propose it.
+- When the same code is repeated, first look for one place where it can run
+  once, before making a helper function.
+- When two functions are almost the same, or one needs a long comment to be
+  used safely, take it as a sign that the design is off.
+- For how things look or where they are placed, prefer CSS over JS when it is
+  simpler and the browsers in use support it.
 
 ## Coding Style
 - Avoid redundant wording in comments and error messages (including test

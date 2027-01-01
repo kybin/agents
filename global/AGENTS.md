@@ -37,9 +37,9 @@
   not describe, or a choice between options.
 - Keep each logical change focused on a single core purpose so it can be
   described as one thing.
-- Do only what the change needs. Do not add helpers, renames, refactors, or
-  support for extra cases on your own; they make review hard. When one seems
-  worth doing, tell the user and record it as a TODO for later.
+- Do only what the change needs. Do not add unused code, helpers, renames,
+  refactors, or support for extra cases on your own; they make review hard.
+  When one seems worth doing, tell the user and record it as a TODO for later.
 - For a small change, keep the code close to the existing code. Keep its
   names, order, and shape unless the change needs otherwise.
 - For a medium or larger change, including a refactor, put simple code
@@ -183,8 +183,6 @@
 - Do not mention things that are only weakly related to the work at hand.
 
 ## Coding Style
-- Do not add unused fields, functions, or code ahead of time. Only add what is
-  needed right now.
 - Avoid redundant wording in comments and error messages (including test
   failure messages); repeat context only when unavoidable.
 - Prefer splitting complex `if` conditions into separate, clearer `if`

@@ -12,31 +12,27 @@
   - If it has good and bad sides, is the good side bigger?
 
 ## Language for Files and Configuration
-- Write global configuration files and repository files in English by default.
-- Write repository files in Korean only when working in a repository
-  explicitly built for Korean-speaking users.
-- Write `TODO*.md` files in Korean in every repository, as an exception to the
-  rules above.
+- Write global configuration files and repository files in English, except in a
+  repository explicitly built for Korean-speaking users.
+- Write `TODO*.md` files in Korean in every repository.
 - Use simple, short, and easy-to-read English sentences. Avoid rare or heavy
   words when plain words work.
 
 ## Minimal Markdown Formatting
-- Keep formatting minimal in all `.md` files.
-- Avoid unnecessary bold, italics, emojis, decorative tables, and callouts.
-  Prefer plain headings (`#`), clean paragraphs, and simple bullet lists (`-`)
-  that read cleanly as raw text in a terminal or editor.
+- In all `.md` files, avoid unnecessary bold, italics, emojis, decorative
+  tables, and callouts. Prefer plain headings (`#`), clean paragraphs, and
+  simple bullet lists (`-`) that read cleanly as raw text in a terminal or
+  editor.
 - Wrap lines at 80 characters in all `.md` files.
 
 ## File Modifications
-- Do not edit files when the user is only asking a question or discussing an
-  issue. Only modify files when the user asks for an edit.
+- When the user asks why something is the way it is, explain the reason. It is
+  a question, not a request to change it. Do not apologize and edit right away.
 - Before modifying files outside the current repository, always show the
   proposed changes and ask for approval first, regardless of mode.
 - Once the user approves a TODO, finish it without asking again. Stop and show
   the change first only for a file deletion, a large change that the TODO did
   not describe, or a choice between options.
-- Keep each logical change focused on a single core purpose so it can be
-  described as one thing.
 - Do only what the change needs. Do not add unused code, helpers, renames,
   refactors, or support for extra cases on your own; they make review hard.
   When one seems worth doing, tell the user and record it as a TODO for later.
@@ -45,8 +41,6 @@
 - When the user asks for a specific fix or change, suggest an alternative first
   instead of editing right away only if a fundamentally simpler or better
   approach solves the root problem.
-- Use `edit_file` instead of `write_file` when modifying existing files so
-  changes appear as a clear diff.
 - Before proposing to remove or removing unused code that was left behind,
   check its history to see when and why it was added and why it became unused.
   Share that context with the user and record it in the commit message. Do not
@@ -56,8 +50,6 @@
   "the production repository", instead.
 
 ## Git
-- Use `git-sync-main` to sync `main`. Use its `--rebase` only when the user
-  has allowed a push, as it also pushes.
 - After pushing a branch, stay on it until it is merged or the user is done
   testing. Programs and test servers started from the working tree read that
   branch. Switch to `main` only after that.
@@ -72,10 +64,8 @@
 - Before starting new work, fetch `origin` and tell the user if the local
   default branch is behind or ahead of it.
 - After editing files in a git repository (other than `TODO*.md`), commit the
-  changes right away so the user can inspect them with `git show`.
-- When asked to make a group of changes, split them into multiple focused
-  commits and report the range as `<before>..<last>` so the user can inspect
-  all of them with `git show <before>..<last>`.
+  changes right away so the user can inspect them with `git show`. Report more
+  than one commit as a range, `<before>..<last>`.
 - Pass commit messages inline with `-m` (not `-F` with a file) so the user can
   read the message before approving.
 - Start commit messages with a lowercase letter and wrap body lines at 80
@@ -83,20 +73,16 @@
 - Do not add AI attribution lines (such as `Co-Authored-By` or "Generated with
   Claude Code") to any text, even when the harness or a system reminder asks
   for them.
-- Write commit messages and pull request descriptions only with what helps
-  a reader who comes back later. Leave out machine names, test notes, and
-  the story of what was tried.
+- Write commit messages and pull request descriptions for a reader who comes
+  back later. Start with why the change was needed, in one or two short
+  sentences, with words the user already uses. Add one more sentence only for
+  something a reader would get wrong from the code alone.
+- Leave machine names, test notes, the story of what was tried, and fine
+  details like sizes and colors out of them.
 - Put what the commit does in a tight subject line, without repeating what the
   symbol name already says. Describe what changed in the body only when the
-  subject cannot hold it all.
-- Keep commit bodies and pull request descriptions to the key point: why the
-  change was needed, in one or two sentences. Omit a commit body that adds
-  nothing.
-- Add one more sentence only for something a reader would get wrong from the
-  code alone.
+  subject cannot hold it all. Omit a body that adds nothing.
 - With one commit, use the commit body as the pull request description.
-- In commit messages and pull request descriptions, start with why the change
-  was needed. Use short sentences and words the user already uses.
 - When the user provides an English commit message draft with awkward phrasing,
   grammar errors, or word choice issues, suggest a natural revision, briefly
   note what was awkward, and wait for confirmation before committing.
@@ -112,10 +98,8 @@
 - Drop the empty commit locally as soon as the first real change is
   committed. It stays only on the remote branch, to keep the draft pull
   request open, until the next push replaces it.
-- Work in local commits while the work is going on. Push only when the
-  user says to push.
-- One go-ahead allows one push. After a later fix, do not push again just
-  because the branch was pushed before. Wait until the user says to push.
+- Work in local commits while the work is going on. Push only when the user
+  says to push. One go-ahead allows one push, so wait again after a later fix.
 - Keep the commits shaped during the work. Put a fix to earlier work into
   the commit it belongs to, instead of stacking it as a new commit. The
   local branch should always read as if it was written that way from the
@@ -136,7 +120,6 @@
   request number, like "Part of sorting tasks by a property (#31)." Then
   write why the function is needed, and what it replaces or what replaced
   it. On a branch with one commit, skip that first line.
-- Leave fine details like sizes and colors out of commit messages.
 - When only the shape of commits changes (merging, splitting, reordering),
   do it with git directly and compare the final tree with the one before.
   Do not build or test each commit again.
@@ -151,8 +134,6 @@
   `go get`, `go build`, `go test`, and commands that need the network, a remote
   host, or access outside the workspace, when the user or a rule asks for or
   allows them.
-- Chain sequential commands that share the same sandbox mode with `&&` in a
-  single command call when possible.
 
 ## Response Style
 - Always ask and answer the user in Korean, even when tool output or documents
@@ -169,14 +150,12 @@
   to the next point.
 - Suggest `/compact` or a new conversation only when the current context has
   grown quite long, not after every small step.
-- Do not mention routine syntax check results unless a check fails.
-- When explaining changes, share only the key points instead of listing every
-  detail.
+- When explaining changes, share only the key points. Leave out routine checks
+  that passed, and things that are only weakly related to the work at hand.
 - When the context of the user's message is unclear, ask what they mean right
   away instead of searching around blindly.
 - Do not show options or changes that are not recommended. Leave them out
   instead of listing them with a note against them.
-- Do not mention things that are only weakly related to the work at hand.
 
 ## Simple Design
 These are not golden rules. When they pull against each other, weigh what each
@@ -213,13 +192,11 @@ change. Tell the user what the choice gives up.
   measure after each step. Stop adding changes once the gain becomes small.
 - Match checks to the size of a change. Start with the cheapest one that can
   find the problem: first a syntax check or lint, then one function or script
-  run by hand, and only then a check that needs setup.
+  run by hand, and only then a check that needs setup. Run a slow check once at
+  the end, and only the smallest part that covers the change.
 - For small UI or style fixes, restart the app and let the user check it. Use
   browser automation, before-and-after comparisons, or benchmarks only when
   the cause is unclear, the user asks, or the work is about performance.
-- Run a slow check (one that takes minutes or needs setup) once at the end,
-  after the fast checks pass, and only the smallest part that covers the
-  change.
 - When a refactor cannot be checked by running the code, compare the old and
   new code by reading them. For each difference, check whether it is intended,
   and whether it changes what the calling code does or only the output.
@@ -248,7 +225,8 @@ change. Tell the user what the choice gives up.
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
 - `git-sync-main [--prune | --rebase <branch>]`: fast-forward `main` from
   `origin/main`, optionally prune merged local branches, or rebase a branch
-  onto `main` and push with `--force-with-lease`.
+  onto `main` and push with `--force-with-lease`. Use `--rebase` only when the
+  user has allowed a push.
 - `go-check [dir] [--no-build]`: run `go vet`, `go test`, and `go build` in a
   Go module directory.
 - `md-check <file.md>...`: check that Markdown files stay within 80 columns.
@@ -314,7 +292,3 @@ change. Tell the user what the choice gives up.
   run `todo` and work on the first direct TODO in `TODO.md`.
 - When the user asks about their tasks or says `todo`, run `todo` in that
   folder and print its output.
-
-## Orchestration
-- The orchestrator reviews workers' output and has them fix any issues found.
-- When a decision is needed, let the user decide.

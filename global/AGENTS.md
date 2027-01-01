@@ -101,10 +101,10 @@
   local branch should always read as if it was written that way from the
   start.
 - When the user says to push, push with `--force-with-lease`.
-- Stop after the push, and show the pull request link. Merge only when the
-  user asks for it after that. When one message asks to push and merge
-  together, still stop before the merge, as the message may be a prompt
-  suggestion sent by mistake.
+- When the user says only to push, stop after the push, and show the pull
+  request link. Merge only when the user asks for it. When one message
+  clearly names both steps, like "push and merge", do both without stopping
+  in between.
 - A commit is the smallest piece that reads on its own. A new function is
   one commit, with its tests. Removing a function is one commit too. Put
   things together when one shows nothing without the other, such as an

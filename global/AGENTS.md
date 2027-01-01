@@ -217,6 +217,11 @@ change. Tell the user what the choice gives up.
 - Use Go-style command-line flags with a single `-` for both short and long
   names.
 
+## JavaScript
+- Do not use the ternary operator (`a ? b : c`). Use `let` with a default
+  value and an `if` that changes it, or look the value up in an object, like
+  `{ environ: "...", access: "..." }[type]`.
+
 ## Helper Scripts
 - Prefer the helper scripts in `~/.local/bin` over chaining raw shell commands:
 - `git-sync-main [--prune | --rebase <branch>]`: fast-forward `main` from

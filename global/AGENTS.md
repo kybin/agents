@@ -161,6 +161,10 @@ These are not golden rules. When they pull against each other, weigh what each
 choice costs the person using the program, the reader of the code, and the next
 change. Tell the user what the choice gives up.
 
+- Start with the user's mental model. Ask what each action means to the
+  user and what they would expect to happen next. Let that guide the
+  behavior and the code. Do not assume the current behavior is right
+  just because it already works that way.
 - For a medium or larger change, including a refactor, put simple code first
   and do not be bound by the old code. Making the smallest edits to it usually
   makes the code worse. If the behavior stays the same and the code gets

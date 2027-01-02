@@ -66,7 +66,7 @@ class GitWalkCompletionTests(unittest.TestCase):
         expected = {"feat/login", "main", "origin/dev", "v1.0"}
         self.assertEqual(set(run_completion(self.repo, ["git-walk", ""])), expected)
         self.assertEqual(run_completion(self.repo, ["git-walk", "fe"]), ["feat/login"])
-        self.assertEqual(run_completion(self.repo, ["git-walk", "--"]), ["--base"])
+        self.assertEqual(run_completion(self.repo, ["git-walk", "--"]), ["--base", "--ssh"])
         self.assertEqual(
             set(run_completion(self.repo, ["git-walk", "--base", ""])),
             expected,
@@ -116,6 +116,23 @@ class GitWalkCompletionTests(unittest.TestCase):
         )
         self.assertEqual(
             run_completion(self.repo, ["git", "walk", "feat/login", "main", ""]),
+            [],
+        )
+
+    def test_no_local_refs_with_ssh(self):
+        self.assertEqual(run_completion(self.repo, ["git-walk", "--ssh", ""]), [])
+        self.assertEqual(
+            run_completion(
+                self.repo,
+                ["git", "walk", "--ssh", "myserver", ":", "agents", ""],
+            ),
+            [],
+        )
+        self.assertEqual(
+            run_completion(
+                self.repo,
+                ["git-walk", "--ssh", "myserver", ":", "agents", "--base", ""],
+            ),
             [],
         )
 

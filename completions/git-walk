@@ -6,7 +6,7 @@ _git_walk_refs() {
         refs/heads refs/remotes refs/tags 2>/dev/null || true
 }
 
-# Complete positional refs and --base options for git-walk.
+# Complete positional refs and options for git-walk.
 _git_walk() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     local prev="${COMP_WORDS[COMP_CWORD - 1]}"
@@ -21,6 +21,14 @@ _git_walk() {
     fi
 
     compopt +o nospace 2>/dev/null || true
+    local i
+    for (( i = 1; i < COMP_CWORD; i++ )); do
+        if [[ "${COMP_WORDS[i]}" == "--ssh" ]]; then
+            # The refs are on the server, so local refs would be wrong.
+            COMPREPLY=()
+            return
+        fi
+    done
     if [[ "$prev" == "--base" ]]; then
         COMPREPLY=($(compgen -W "$(_git_walk_refs)" -- "$cur" || true))
         return
@@ -37,7 +45,6 @@ _git_walk() {
     fi
     local positional=0
     local has_base=0
-    local i
     for (( i = start; i < COMP_CWORD; i++ )); do
         local word="${COMP_WORDS[i]}"
         if [[ "$word" == "--base" ]]; then
@@ -63,7 +70,7 @@ _git_walk() {
     if [[ "$cur" == -* ]]; then
         if (( has_base == 0 )); then
             if (( positional < 2 )); then
-                COMPREPLY=($(compgen -W "--base" -- "$cur" || true))
+                COMPREPLY=($(compgen -W "--base --ssh" -- "$cur" || true))
                 return
             fi
         fi

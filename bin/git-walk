@@ -259,11 +259,8 @@ def next_commit_scroll(scroll, key, starts):
     return scroll
 
 
-# Display all commits as one scroll in the terminal alternate screen.
-def run_viewer(commits):
-    document = build_document(commits, color=True)
-    if document is None:
-        return 1
+# Display a document as one scroll in the terminal alternate screen.
+def run_viewer(document):
     lines, titles, starts = document
     lines.append("\x1b[7m(END)\x1b[m")
     scroll = 0
@@ -301,20 +298,26 @@ def run_viewer(commits):
         sys.stdout.flush()
 
 
+# Build the document for the commits after the merge-base of base and branch.
+def load_document(base, branch, color=False):
+    commits = list_commits(base, branch)
+    if commits is None:
+        return None
+    return build_document(commits, color=color)
+
+
 def main(argv):
     args = parse_args(argv)
-    commits = list_commits(args.base, args.branch)
-    if commits is None:
-        return 1
-    if not commits:
-        print(f"no commits after {args.base} on {args.branch}")
-        return 0
-    if sys.stdin.isatty() and sys.stdout.isatty():
-        return run_viewer(commits)
-    document = build_document(commits)
+    interactive = sys.stdin.isatty() and sys.stdout.isatty()
+    document = load_document(args.base, args.branch, color=interactive)
     if document is None:
         return 1
-    lines, _, _ = document
+    lines, titles, _ = document
+    if not titles:
+        print(f"no commits after {args.base} on {args.branch}")
+        return 0
+    if interactive:
+        return run_viewer(document)
     for line in lines:
         print(line)
     return 0

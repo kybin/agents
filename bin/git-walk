@@ -265,6 +265,7 @@ def run_viewer(commits):
     if document is None:
         return 1
     lines, titles, starts = document
+    lines.append("\x1b[7m(END)\x1b[m")
     scroll = 0
 
     # Enter alternate screen, raw input mode, and kitty full key reports so

@@ -294,6 +294,7 @@ class GitWalkTests(unittest.TestCase):
             self.assertIn("\x1b[>9u", text)
             self.assertIn("\x1b[<u", text)
             self.assertEqual(text.count("first feat"), 1)
+            self.assertIn("one\x1b[m\x1b[0m\x1b[K\r\n\x1b[7m(END)\x1b[m", text)
             self.assertIn("\x1b[?1049l", text)
         finally:
             if slave_fd is not None:

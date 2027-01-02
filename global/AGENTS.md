@@ -77,6 +77,9 @@
   back later. Start with why the change was needed, in one or two short
   sentences, with words the user already uses. Add one more sentence only for
   something a reader would get wrong from the code alone.
+- When a bug can cause data loss or unintended changes, make the risk
+  clear in the commit message and pull request description. Say what
+  the user could lose or change by mistake.
 - Put each point of a commit body or a pull request description in its own
   short paragraph, with a blank line between them. Do not run them together
   in one block.

@@ -2,9 +2,11 @@
 """Browse branch commit diffs starting from the fork point."""
 
 import argparse
+import json
 import os
 import re
 import select
+import shlex
 import shutil
 import subprocess
 import sys
@@ -15,12 +17,17 @@ import tty
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         prog="git-walk",
-        usage="%(prog)s [ref] [base] [--base <ref>]",
+        usage="%(prog)s [--ssh <host>:<path>] [ref] [base] [--base <ref>]",
     )
     parser.add_argument("branch", nargs="?", default="HEAD")
     parser.add_argument("base", nargs="?", default=None)
     parser.add_argument("--base", dest="base_opt", default=None)
+    parser.add_argument("--ssh", default=None)
+    # Used by --ssh to run this script on the server.
+    parser.add_argument("--dump", choices=["color", "plain"], help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.ssh is not None and ":" not in args.ssh:
+        parser.error("--ssh needs <host>:<path>")
     if args.base is not None:
         if args.base_opt is not None:
             parser.error("cannot specify both positional base and --base")
@@ -306,10 +313,43 @@ def load_document(base, branch, color=False):
     return build_document(commits, color=color)
 
 
+# Build the document on a server and receive all of it at once.
+# The server runs this same script from stdin, so it needs no git-walk.
+def fetch_document(target, base, branch, color=False):
+    host, _, path = target.partition(":")
+    if path.startswith("~/"):
+        # The quoted path hides ~ from the shell, and ssh starts in the home folder.
+        path = path[2:]
+    dump = "color" if color else "plain"
+    command = (
+        f"cd {shlex.quote(path)} && "
+        f"python3 - --dump {dump} {shlex.quote(branch)} {shlex.quote(base)}"
+    )
+    with open(__file__, "rb") as script:
+        result = subprocess.run(
+            ["ssh", host, command],
+            stdin=script,
+            stdout=subprocess.PIPE,
+            universal_newlines=True,
+        )
+    if result.returncode != 0:
+        return None
+    return json.loads(result.stdout)
+
+
 def main(argv):
     args = parse_args(argv)
+    if args.dump is not None:
+        document = load_document(args.base, args.branch, color=args.dump == "color")
+        if document is None:
+            return 1
+        json.dump(document, sys.stdout)
+        return 0
     interactive = sys.stdin.isatty() and sys.stdout.isatty()
-    document = load_document(args.base, args.branch, color=interactive)
+    if args.ssh is not None:
+        document = fetch_document(args.ssh, args.base, args.branch, color=interactive)
+    else:
+        document = load_document(args.base, args.branch, color=interactive)
     if document is None:
         return 1
     lines, titles, _ = document

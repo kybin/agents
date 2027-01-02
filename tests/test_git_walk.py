@@ -181,6 +181,55 @@ class GitWalkTests(unittest.TestCase):
         )
         self.assertEqual(empty.stdout, "no commits after main on main\n")
 
+    def test_ssh(self):
+        commit_file(self.repo, "a.txt", "base\n", "base commit")
+        run_git(self.repo, "checkout", "-b", "feat")
+        commit_file(self.repo, "a.txt", "하나\n", "first feat")
+        # A fake ssh that runs the command in the parent folder of the repository.
+        with tempfile.TemporaryDirectory() as bin_dir:
+            ssh_path = os.path.join(bin_dir, "ssh")
+            with open(ssh_path, "w", encoding="utf-8") as f:
+                f.write(
+                    "#!/bin/sh\n"
+                    '[ "$1" = myserver ] || exit 255\n'
+                    f"cd {os.path.dirname(self.repo)}\n"
+                    'exec sh -c "$2"\n'
+                )
+            os.chmod(ssh_path, 0o755)
+            env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}")
+            name = os.path.basename(self.repo)
+
+            def run_ssh(*args):
+                return subprocess.run(
+                    [SCRIPT_PATH, "--ssh", *args],
+                    cwd=bin_dir,
+                    env=env,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    universal_newlines=True,
+                )
+
+            # Without a ref, show the branch checked out on the server.
+            shown = run_ssh(f"myserver:{name}")
+            self.assertEqual(shown.returncode, 0, shown.stderr)
+            self.assertTrue(shown.stdout.splitlines()[0].endswith(" first feat"))
+            self.assertIn("-base\n+하나\n", shown.stdout)
+
+            from_home = run_ssh(f"myserver:~/{name}")
+            self.assertEqual(from_home.stdout, shown.stdout)
+
+            empty = run_ssh(f"myserver:{name}", "main")
+            self.assertEqual(empty.stdout, "no commits after main on main\n")
+
+            bad_ref = run_ssh(f"myserver:{name}", "no-such-ref")
+            self.assertEqual(bad_ref.returncode, 1)
+            self.assertEqual(bad_ref.stdout, "")
+            self.assertIn("no-such-ref", bad_ref.stderr)
+
+            no_path = run_ssh("myserver")
+            self.assertEqual(no_path.returncode, 2)
+            self.assertIn("--ssh needs <host>:<path>", no_path.stderr)
+
     def test_build_document(self):
         commit_file(self.repo, "a.txt", "base\n", "base commit")
         run_git(self.repo, "checkout", "-b", "feat")
